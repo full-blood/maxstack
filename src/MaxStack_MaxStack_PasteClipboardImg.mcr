@@ -102,9 +102,16 @@ rollout pastClipboardImg "Paste Clipboard Image" width:220 height:110 (
 			g.DrawImage clipImage (dotNetObject "System.Drawing.Rectangle" 0 0 width height)
 
 			-- Save to disk
--- 			imgPath = getDir #temp + "\\clipboard_image"+randomName+".png"
-			imgPath = maxFilePath + "\\4_Textures" + "\\clipboard_image"+randomName+".png"
-			clipImage.Save imgPath (dotNetClass "System.Drawing.Imaging.ImageFormat").png
+			try
+			(			
+				imgPath = maxFilePath + "\\4_Textures" + "\\clipboard_image"+randomName+".png"
+				clipImage.Save imgPath (dotNetClass "System.Drawing.Imaging.ImageFormat").png
+			)
+			catch
+			(
+				imgPath = getDir #temp + "\\clipboard_image"+randomName+".png"
+				clipImage.Save imgPath (dotNetClass "System.Drawing.Imaging.ImageFormat").png
+			)
 
 			-- Load the saved image into a Max bitmap
 			maxBmp = openBitmap imgPath
