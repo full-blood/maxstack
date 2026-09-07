@@ -114,4 +114,5 @@
     <MoveItem DestinationId="5504ae84-d669-4e1f-8553-31b0f91710b8" ItemId="c2ae1fb4-e409-4695-a10b-da406eb92ca9" BeforeId="b5c1a827-e620-4631-b7da-a6ca3f8623f3"/>
     <DeleteItem Id="c2ae1fb4-e409-4695-a10b-da406eb92ca9"/>
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="041cd7fc-3983-4e04-8a31-09b023a4616a" ActionId="647394-MaxStack_Aligner`MaxStack"/>
+    <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="9825abbb-3c6f-4c10-a2e5-7b8b667ae390" ActionId="647394-Pivot_SaveRecover`MaxStack"/>
 </MaxMenuTransformations>
