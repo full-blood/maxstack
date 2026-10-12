@@ -1,39 +1,39 @@
 -- ------------------------------------------------------
 -- MaxStack Loader (Startup Script)
--- Charge le menu et verifie silencieusement les updates
+-- Loads the menu and silently checks for updates
 -- ------------------------------------------------------
 
 (
-    -- 0. Application d'une mise a jour differee
-    --    (si le loader etait verrouille lors de la derniere installation,
-    --     install_scripts.ms a depose un fichier ".new" a cote de celui-ci)
+    -- 0. Apply a deferred update
+    --    (if the loader was locked during the last installation,
+    --     install_scripts.ms dropped a ".new" file next to this one)
     try (
         local selfPath    = (GetDir #userStartupScripts) + "\\MaxStack_loader.ms"
         local pendingFile = selfPath + ".new"
         if doesFileExist pendingFile then (
             deleteFile selfPath
             renameFile pendingFile selfPath
-            print "MaxStack_loader.ms mis a jour depuis la version differee."
+            print "MaxStack_loader.ms updated from the deferred version."
         )
     ) catch (
         format "MaxStack Loader Error (Swap update) : %\n" (getCurrentException())
     )
 
-    -- 1. Chargement du Menu (3ds Max 2026+)
+    -- 1. Load the Menu (3ds Max 2026+)
     try (
         local menuPath = "C:\\Users\\" + sysInfo.username + "\\Autodesk\\3ds Max 2026\\User Settings\\MaxStack.mnx"
         local envVar = "ADSK_3DSMAX_CUI_PRE_USER_CONFIG_2026"
-        
-        -- On récupère les menus potentiellement déjà chargés par d'autres scripts
+
+        -- Retrieve any menus potentially already loaded by other scripts
         local existingMenus = systemTools.getEnvVariable envVar
-        
+
         if existingMenus == undefined or existingMenus == "" then (
-            -- S'il n'y a rien, on assigne simplement notre menu
+            -- If there's nothing, just assign our menu
             systemTools.setEnvVariable envVar menuPath
         ) else (
-            -- Si d'autres menus existent, on vérifie qu'on ne fait pas de doublon
+            -- If other menus exist, make sure we don't create a duplicate
             if matchPattern existingMenus pattern:("*" + menuPath + "*") == false then (
-                -- On ajoute notre menu à la liste existante, séparé par un point-virgule
+                -- Add our menu to the existing list, separated by a semicolon
                 systemTools.setEnvVariable envVar (existingMenus + ";" + menuPath)
             )
         )
@@ -46,32 +46,32 @@
     )
 
     -- --------------------------------------------------
-    -- 2. Verification silencieuse des mises a jour
+    -- 2. Silent update check
     -- --------------------------------------------------
-    
-    -- Comparaison Mathématique Réelle (SemVer)
+
+    -- Real numeric comparison (SemVer)
     fn isNewerVersion remote localStr = (
         local rArr = filterString remote ".vV \t\r\n"
         local lArr = filterString localStr ".vV \t\r\n"
         local maxLen = amax rArr.count lArr.count
-        
+
         for i = 1 to maxLen do (
             local rVal = if i <= rArr.count then (rArr[i] as integer) else 0
             local lVal = if i <= lArr.count then (lArr[i] as integer) else 0
-            if rVal > lVal do return true  
-            if rVal < lVal do return false 
+            if rVal > lVal do return true
+            if rVal < lVal do return false
         )
-        return false 
+        return false
     )
 
-    -- Config GitHub
+    -- GitHub config
     local githubUser    = "full-blood"
     local githubRepo    = "maxstack"
     local branch        = "main"
     local baseRawURL    = "https://raw.githubusercontent.com/" + githubUser + "/" + githubRepo + "/" + branch + "/"
     local releasesURL   = "https://github.com/" + githubUser + "/" + githubRepo + "/releases/latest"
 
-    -- Version locale
+    -- Local version
     local root        = (getDir #userScripts) + "\\MaxStack"
     local versionFile = root + "\\version.txt"
     local localVer    = "0.0.0"
@@ -82,7 +82,7 @@
         close f
     )
 
-    -- Check en arriere-plan
+    -- Background check
     try (
         local securityProtocolType = dotNetClass "System.Net.SecurityProtocolType"
         local servicePointManager = dotNetClass "System.Net.ServicePointManager"
@@ -90,34 +90,34 @@
 
         local http = dotNetObject "System.Net.WebClient"
         http.Headers.Add "User-Agent" "MaxScript"
-        
+
         local cacheBuster = (random 1 9999999) as string
         local remoteVer = trimRight (http.DownloadString (baseRawURL + "version.txt?t=" + cacheBuster))
 
-        -- Si on trouve une mise a jour, on propose a l'utilisateur
+        -- If an update is found, prompt the user
         if (remoteVer != "") and (isNewerVersion remoteVer localVer) then (
-            local msg = "Une nouvelle version de MaxStack (v" + remoteVer + ") est disponible !\n(Version actuelle : " + localVer + ")\n\nVoulez-vous la telecharger et l'installer maintenant ?"
-            
-            -- queryBox pose la question. Si l'utilisateur clique "Oui", ca lance l'update.
-            if (queryBox msg title:"Mise a jour MaxStack" beep:true) then (
-                print "Telechargement de la mise a jour MaxStack..."
-                
+            local msg = "A new version of MaxStack (v" + remoteVer + ") is available!\n(Current version: " + localVer + ")\n\nDo you want to download and install it now?"
+
+            -- queryBox asks the question. If the user clicks "Yes", it triggers the update.
+            if (queryBox msg title:"MaxStack Update" beep:true) then (
+                print "Downloading the MaxStack update..."
+
                 local tempDir  = getDir #temp
                 local mzpPath  = tempDir + "\\MaxStack_update.mzp"
                 local mzpURL = "https://github.com/" + githubUser + "/" + githubRepo + "/releases/latest/download/MaxStack.mzp"
-                
+
                 http.DownloadFile mzpURL mzpPath
 
                 if doesFileExist mzpPath then (
                     fileIn mzpPath
-                    -- Le message de succes du fileIn prendra le relais
+                    -- The success message takes over from here
                 ) else (
-                    messageBox "Echec du telechargement.\nVous pouvez mettre a jour manuellement via le menu 'A propos'." title:"Erreur MaxStack"
+                    messageBox "Download failed.\nYou can update manually via the 'About' menu." title:"MaxStack Error"
                 )
             )
         )
     ) catch (
-        -- En cas de coupure internet, on reste 100% silencieux. 
-        -- L'utilisateur n'est pas derange a l'ouverture de 3ds Max.
+        -- If the internet connection drops, stay 100% silent.
+        -- The user isn't bothered when 3ds Max starts.
     )
 )

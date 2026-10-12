@@ -2,27 +2,27 @@
 ================================================================================
 Script Name: MaxStack_OpenGroupSelectMembers
 Category: MaxStack
-Description: Ouvre le(s) groupe(s) sélectionné(s) et sélectionne uniquement 
-             leur contenu, en excluant le conteneur du groupe (Group Head).
-             Optimisation : Utilisation de 'isGroupHead' au lieu d'exclure tous 
-             les 'helpers', ce qui permet de conserver la sélection d'éventuels 
-             vrais objets Helper à l'intérieur du groupe.
+Description: Opens the selected group(s) and selects only their contents,
+             excluding the group container (Group Head).
+             Optimization: uses 'isGroupHead' instead of excluding every
+             'helper', which preserves the selection of any genuine Helper
+             objects inside the group.
 ================================================================================
 */
 
 macroScript MaxStack_OpenGroupSelectMembers
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Open group and select its members"
     buttonText:"Open and Sel. items"
 (
-    -- 1. On stocke la sélection actuelle dans un tableau figé
+    -- 1. Store the current selection in a fixed array
     local sel = selection as array
-    
+
     if sel.count > 0 then
     (
         local itemsToSelect = #()
-        
-        -- 2. On filtre les éléments (on garde tout ce qui n'est pas un conteneur de groupe)
+
+        -- 2. Filter the elements (keep everything that isn't a group container)
         for obj in sel do
         (
             if not (isGroupHead obj) do
@@ -30,25 +30,25 @@ macroScript MaxStack_OpenGroupSelectMembers
                 append itemsToSelect obj
             )
         )
-        
-        -- 3. On ouvre le(s) groupe(s) via la commande standard de 3ds Max
+
+        -- 3. Open the group(s) via the standard 3ds Max command
         max group open
-        
-        -- 4. On nettoie la sélection actuelle (plus rapide que "max select none")
+
+        -- 4. Clear the current selection (faster than "max select none")
         clearSelection()
-        
-        -- 5. On sélectionne directement le tableau d'éléments (évite la boucle "for o in groupItems")
+
+        -- 5. Select the element array directly (avoids a "for o in groupItems" loop)
         if itemsToSelect.count > 0 do
         (
             select itemsToSelect
         )
-        
-        -- Optionnel : Petit retour dans le MAXScript Listener
-        format ">> Groupe(s) ouvert(s) : % élément(s) sélectionné(s).\n" itemsToSelect.count
+
+        -- Optional: brief feedback in the MAXScript Listener
+        format ">> Group(s) opened: % item(s) selected.\n" itemsToSelect.count
     )
     else
     (
-        -- Aucun objet n'était sélectionné
-        messageBox "Veuillez sélectionner au moins un groupe fermé." title:"Erreur MaxStack"
+        -- No object was selected
+        messageBox "Please select at least one closed group." title:"MaxStack Error"
     )
 )

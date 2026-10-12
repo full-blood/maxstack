@@ -1,6 +1,6 @@
 -- =====================================================
 -- MaxStack_Material_PasteClipboardImg.ms
--- Colle une image du presse-papier comme texture
+-- Pastes a clipboard image as a texture
 -- =====================================================
 
 macroScript MaxStack_PasteClipboardImg 

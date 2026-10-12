@@ -2,22 +2,22 @@
 ================================================================================
 Script Name: Bitmap_Downscaler
 Category: MaxStack
-Description: Analyse et liste toutes les textures (bitmaps) de la scène pour 
-             les redimensionner afin d'optimiser la mémoire RAM et VRAM.
-             - Trigger if size : Déplace automatiquement les textures dépassant 
-               ce poids (en MB) dans la liste de traitement.
-             - Target dimension : Résolution maximale ciblée (en pixels).
-             - Refresh List : Scanne la scène et actualise la liste des bitmaps.
-             - Downscale Maps : Crée une copie réduite de la texture 
-               (suffixe _dsXXXX) et relinke la scène dessus.
-             - Recover : Ouvre un outil secondaire permettant de retrouver et 
-               de restaurer les fichiers originaux (Upscale).
-             - Copy : Copie le log de la liste de traitement (chemins et 
-               statuts de succès/erreur) dans le presse-papiers.
+Description: Scans and lists all textures (bitmaps) in the scene so they can
+             be resized to optimize RAM and VRAM usage.
+             - Trigger if size: Automatically moves textures exceeding this
+               weight (in MB) into the processing list.
+             - Target dimension: Maximum targeted resolution (in pixels).
+             - Refresh List: Scans the scene and refreshes the bitmap list.
+             - Downscale Maps: Creates a reduced copy of the texture
+               (suffix _dsXXXX) and relinks the scene to it.
+             - Recover: Opens a secondary tool to find and restore the
+               original files (Upscale).
+             - Copy: Copies the processing list log (paths and
+               success/error statuses) to the clipboard.
 ================================================================================
 */
 macroScript Bitmap_Downscaler
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Check all bitmaps in the scene and resize with conditions"
     buttonText:"Bitmap Downscaler"
 (
@@ -27,7 +27,7 @@ try(destroyDialog BitmapRecoverer) catch()
 struct MapData (filePath, sizeMB)
 
 -- ==========================================
--- FONCTIONS GLOBALES (Partagées par les UI)
+-- GLOBAL FUNCTIONS (shared by both UIs)
 -- ==========================================
 
 fn compareMapSize a b =
@@ -39,7 +39,7 @@ fn compareMapSize a b =
 
 fn formatSize sizeMB =
 (
-    if sizeMB < 0 do return " ERREUR  "
+    if sizeMB < 0 do return " ERROR   "
     local str = formattedPrint sizeMB format:"6.2f"
     return str + " MB"
 )
@@ -60,13 +60,13 @@ fn relinkMap oldPath newPath =
     try (for m in getClassInstances VRayBitmap where m.filename == oldPath do m.filename = newPath) catch()
 )
 
--- NOUVEAU : Fonction pour déduire le chemin d'origine à partir du suffixe _dsXXXX
+-- Function to infer the original path from the _dsXXXX suffix
 fn getOriginalPath fromPath =
 (
     local fileExt = getFilenameType fromPath
     local baseName = getFilenameFile fromPath
     local origName = baseName
-    
+
     local parts = filterString baseName "_"
     if parts.count > 0 do
     (
@@ -80,7 +80,7 @@ fn getOriginalPath fromPath =
             )
         )
     )
-    
+
     if origName == baseName do return undefined
 
     local dirPath = getFilenamePath fromPath
@@ -106,35 +106,35 @@ fn getOriginalPath fromPath =
 -- ==========================================
 rollout BitmapRecoverer "Recover Original Maps" width:700 height:450
 (
-    label lbl_info "Textures downscalées (_ds) trouvées dans la scène :" pos:[20,20]
+    label lbl_info "Downscaled textures (_ds) found in the scene:" pos:[20,20]
     dotNetControl lb_rec "System.Windows.Forms.ListBox" pos:[20,40] width:660 height:350
-    button btn_do_recover "Recover Upscale (Originals)" pos:[270,400] width:180 height:30 tooltip:"Restaurer les textures d'origine"
-    
-    local itemsToRecover = #() -- Stocke les paires #(oldPath, newPath)
-    
+    button btn_do_recover "Recover Upscale (Originals)" pos:[270,400] width:180 height:30 tooltip:"Restore the original textures"
+
+    local itemsToRecover = #() -- Stores pairs #(oldPath, newPath)
+
     fn initListBox lb = (
         lb.HorizontalScrollbar = true
         lb.SelectionMode = (dotNetClass "System.Windows.Forms.SelectionMode").MultiExtended
         lb.Font = dotNetObject "System.Drawing.Font" "Consolas" 9 (dotNetClass "System.Drawing.FontStyle").Regular
         lb.BackColor = (dotNetClass "System.Drawing.Color").FromArgb 220 220 220
     )
-    
+
     on BitmapRecoverer open do
     (
         initListBox lb_rec
         itemsToRecover = #()
-        
+
         local files = collectBitmaps()
         local seen = #()
-        
+
         for f in files where f != undefined and f != "" do
         (
             if findItem seen f == 0 do
             (
                 append seen f
                 local origPath = getOriginalPath f
-                
-                -- Si la fonction a trouvé un suffixe _dsXXXX
+
+                -- If the function found a _dsXXXX suffix
                 if origPath != undefined do
                 (
                     if doesFileExist origPath then
@@ -144,24 +144,24 @@ rollout BitmapRecoverer "Recover Original Maps" width:700 height:450
                     )
                     else
                     (
-                        -- Le fichier source n'existe plus
+                        -- The source file no longer exists
                         lb_rec.Items.Add ("ORIGINAL MISSING | " + f)
                     )
                 )
             )
         )
-        
-        if lb_rec.Items.count == 0 do lb_rec.Items.Add "Aucune texture avec le suffixe '_ds' trouvée."
+
+        if lb_rec.Items.count == 0 do lb_rec.Items.Add "No texture with the '_ds' suffix was found."
     )
-    
+
     on btn_do_recover pressed do
     (
         if itemsToRecover.count == 0 do
         (
-            messageBox "Aucune texture prête à être restaurée." title:"Info"
+            messageBox "No texture ready to be restored." title:"Info"
             return false
         )
-        
+
         local successCount = 0
         for data in itemsToRecover do
         (
@@ -170,8 +170,8 @@ rollout BitmapRecoverer "Recover Original Maps" width:700 height:450
             relinkMap oldPath newPath
             successCount += 1
         )
-        
-        messageBox ((successCount as string) + " textures ont été restaurées avec succès !") title:"Recovery Terminé"
+
+        messageBox ((successCount as string) + " textures were successfully restored!") title:"Recovery Complete"
         destroyDialog BitmapRecoverer
     )
 )
@@ -190,16 +190,16 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
     spinner sp_max "" range:[32,8192,1024] type:#integer pos:[350,18] width:80
     checkbox chk_jpg "convert to .jpg" pos:[450,20] width:110 checked:false
 
-    -- Boutons réorganisés pour faire de la place au bouton Recover
+    -- Buttons rearranged to make room for the Recover button
     button btn_scan "Refresh List" pos:[570,15] width:90 height:28
     button btn_downscale "Downscale Maps" pos:[670,15] width:100 height:28
-    button btn_recover "Recover" pos:[780,15] width:80 height:28 tooltip:"Ouvrir l'outil de restauration des textures"
+    button btn_recover "Recover" pos:[780,15] width:80 height:28 tooltip:"Open the texture restore tool"
     button btn_copy "Copy" pos:[870,15] width:50 height:28
 
     label lbl_all "Available Maps (Ignored):" pos:[20,60] width:200
     label lbl_sel "Maps to Downscale:" pos:[500,60] width:200
 
-    -- .NET ListBoxes avec Scrollbars
+    -- .NET ListBoxes with scrollbars
     dotNetControl lb_all "System.Windows.Forms.ListBox" pos:[20,80] width:420 height:440
     dotNetControl lb_sel "System.Windows.Forms.ListBox" pos:[500,80] width:420 height:440
 
@@ -211,13 +211,13 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
     local convertPythonScript = "L:\\0-Documentation\\3DS Max Configuration\\3DS Max Plugins\\Antoine\\API\\scripts\\convert_bitmap.py"
     local portablePythonExe = "L:\\0-Documentation\\3DS Max Configuration\\3DS Max Plugins\\Antoine\\API\\python\\python.exe"
     local pythonExe = ""
-    local cachedMapList = #() 
+    local cachedMapList = #()
 
     fn autoFindPython =
     (
         local localAppData = systemTools.getEnvVariable "LOCALAPPDATA"
         local searchDirs = #(
-            localAppData + "\\Programs\\Python\\*", 
+            localAppData + "\\Programs\\Python\\*",
             "C:\\Program Files\\Python*\\",
             "C:\\Python*\\"
         )
@@ -228,7 +228,7 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
             for folder in folders do
             (
                 local exe = folder + "python.exe"
-                if doesFileExist exe do foundExe = exe 
+                if doesFileExist exe do foundExe = exe
             )
         )
         return foundExe
@@ -247,7 +247,7 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
         local qScript = "\"" + activeScript + "\""
         local qPath   = "\"" + path + "\""
         local sDim    = maxDim as string
-        
+
         local cmd = "\"" + qPython + " " + qScript + " " + qPath + " " + sDim + "\""
         HiddenDOSCommand cmd prompt:"" donotwait:false
     )
@@ -256,7 +256,7 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
     (
         lb_all.Items.Clear()
         lb_sel.Items.Clear()
-        
+
         for m in cachedMapList do
         (
             local str = (formatSize m.sizeMB) + " | " + m.filePath
@@ -278,11 +278,11 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
                 if findItem seen f == 0 then
                 (
                     append seen f
-                    
+
                     local isAbsolute = pathConfig.isAbsolutePath f
                     local resolvedPath = pathConfig.convertPathToAbsolute f
                     local exists = doesFileExist resolvedPath
-                    
+
                     if not isAbsolute or not exists then
                         append cachedMapList (MapData filePath:f sizeMB:-1.0)
                     else
@@ -307,7 +307,7 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
     (
         initListBox lb_all
         initListBox lb_sel
-        
+
         if doesFileExist portablePythonExe then
             pythonExe = portablePythonExe
         else
@@ -317,9 +317,9 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
 
     on sp_mb changed val do updateListsFromCache()
     on btn_scan pressed do scanAndDisplay()
-    
-    -- Ouvre la nouvelle fenêtre Recover
-    on btn_recover pressed do 
+
+    -- Opens the Recover window
+    on btn_recover pressed do
     (
         createDialog BitmapRecoverer
     )
@@ -368,78 +368,78 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
     (
         if pythonExe == "" do
         (
-            messageBox "Impossible de trouver python.exe." title:"Erreur"
+            messageBox "Could not find python.exe." title:"Error"
             return false
         )
 
         if chk_jpg.checked and not (doesFileExist convertPythonScript) do
         (
-            messageBox ("Impossible de trouver convert_bitmap.py :\n" + convertPythonScript) title:"Erreur"
+            messageBox ("Could not find convert_bitmap.py:\n" + convertPythonScript) title:"Error"
             return false
         )
 
         local count = lb_sel.Items.count
         if count == 0 do
         (
-            messageBox "La liste de downscale est vide." title:"Info"
+            messageBox "The downscale list is empty." title:"Info"
             return false
         )
 
         local badFilesCount = 0
         for i = 0 to count - 1 do
         (
-            if matchPattern (lb_sel.Items.Item[i]) pattern:"*ERREUR*" do badFilesCount += 1
+            if matchPattern (lb_sel.Items.Item[i]) pattern:"*ERROR*" do badFilesCount += 1
         )
-        
+
         if badFilesCount > 0 do
         (
-            local msg = "ATTENTION : " + (badFilesCount as string) + " textures sélectionnées ont des chemins invalides.\nElles seront ignorées. Voulez-vous continuer le traitement des autres ?"
-            if not (queryBox msg title:"Chemins invalides") do return false
+            local msg = "WARNING: " + (badFilesCount as string) + " selected textures have invalid paths.\nThey will be skipped. Continue processing the others?"
+            if not (queryBox msg title:"Invalid Paths") do return false
         )
 
         for i = 0 to count - 1 do
         (
             local itemStr = lb_sel.Items.Item[i]
             local pathStart = findString itemStr " | "
-            
+
             if pathStart != undefined then
             (
                 local sizeStr = substring itemStr 1 (pathStart - 1)
                 local pathStr = substring itemStr (pathStart + 3) -1
-                
+
                 if matchPattern pathStr pattern:"* -> *" do continue
-                
-                if matchPattern sizeStr pattern:"*ERREUR*" then
+
+                if matchPattern sizeStr pattern:"*ERROR*" then
                 (
-                    lb_sel.Items.set_Item i (sizeStr + " | " + pathStr + " -> (Ignoré)")
+                    lb_sel.Items.set_Item i (sizeStr + " | " + pathStr + " -> (Skipped)")
                     continue
                 )
 
                 local path = pathStr
-                -- NOUVEAU SUFFIXE : Ajout de _ds devant la résolution
+                -- New suffix: prepend _ds before the resolution
                 local targetSuffix = "_ds" + (sp_max.value as string)
-                
+
                 local targetExt = if chk_jpg.checked then ".jpg" else (getFilenameType path)
                 local pythonOutPath = (getFilenamePath path) + (getFilenameFile path) + "_small" + targetExt
                 local finalPath = (getFilenamePath path) + (getFilenameFile path) + targetSuffix + targetExt
 
                 local success = false
                 local attempts = 0
-                
+
                 while attempts < 2 and not success do
                 (
                     runPythonSilentWait path sp_max.value chk_jpg.checked
-                    
+
                     local waitCount = 0
-                    while (not (doesFileExist pythonOutPath)) and (waitCount < 30) do 
+                    while (not (doesFileExist pythonOutPath)) and (waitCount < 30) do
                     (
                         sleep 0.1
                         waitCount += 1
                     )
-                    
+
                     if doesFileExist pythonOutPath then
                     (
-                        if doesFileExist finalPath do deleteFile finalPath 
+                        if doesFileExist finalPath do deleteFile finalPath
                         renameFile pythonOutPath finalPath
                         success = true
                     )
@@ -456,24 +456,24 @@ rollout BitmapDownscaler "Bitmap Downscaler" width:940 height:540
                 )
                 else
                 (
-                    lb_sel.Items.set_Item i (sizeStr + " | " + path + " -> ERREUR (Échec script)")
+                    lb_sel.Items.set_Item i (sizeStr + " | " + path + " -> ERROR (script failed)")
                 )
             )
         )
 
-        messageBox "Processus de downscale terminé !" title:"Downscaler"
+        messageBox "Downscale process complete!" title:"Downscaler"
     )
 
     on btn_copy pressed do
     (
         if lb_sel.Items.count == 0 then
-            messageBox "La liste est vide." title:"Info"
+            messageBox "The list is empty." title:"Info"
         else
         (
             local txt = "=== Textures Processed ===\r\n"
             for i = 0 to lb_sel.Items.count - 1 do txt += lb_sel.Items.Item[i] + "\r\n"
             setClipBoardText txt
-            messageBox "Liste copiée dans le presse-papiers !" title:"Info"
+            messageBox "List copied to clipboard!" title:"Info"
         )
     )
 )

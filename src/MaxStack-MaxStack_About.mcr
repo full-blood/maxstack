@@ -1,4 +1,4 @@
-macroScript MaxStack_About category:"MaxStack" tooltip:"À propos de MaxStack"
+macroScript MaxStack_About category:"MaxStack" tooltip:"About MaxStack"
 (
     -- -----------------------------------------------
     -- Config
@@ -10,7 +10,7 @@ macroScript MaxStack_About category:"MaxStack" tooltip:"À propos de MaxStack"
     local releasesURL   = "https://github.com/" + githubUser + "/" + githubRepo + "/releases/latest"
 
     -- -----------------------------------------------
-    -- Version locale
+    -- Local version
     -- -----------------------------------------------
     local root        = (getDir #userScripts) + "\\MaxStack"
     local versionFile = root + "\\version.txt"
@@ -23,39 +23,39 @@ macroScript MaxStack_About category:"MaxStack" tooltip:"À propos de MaxStack"
     )
 
     -- -----------------------------------------------
-    -- NOUVEAU : Comparaison Mathématique Réelle (SemVer)
+    -- Real numeric comparison (SemVer)
     -- -----------------------------------------------
     fn isNewerVersion remote localStr = (
         local rArr = filterString remote ".vV \t\r\n"
         local lArr = filterString localStr ".vV \t\r\n"
         local maxLen = amax rArr.count lArr.count
-        
+
         for i = 1 to maxLen do (
             local rVal = if i <= rArr.count then (rArr[i] as integer) else 0
             local lVal = if i <= lArr.count then (lArr[i] as integer) else 0
-            
-            if rVal > lVal do return true  
-            if rVal < lVal do return false 
+
+            if rVal > lVal do return true
+            if rVal < lVal do return false
         )
-        return false 
+        return false
     )
 
     -- -----------------------------------------------
-    -- Version distante via GitHub raw (Avec Anti-Cache)
+    -- Remote version via GitHub raw (with cache-busting)
     -- -----------------------------------------------
     local remoteVer   = ""
     local fetchOK     = false
 
     try (
-        -- Forcer TLS 1.2 pour l'API GitHub
+        -- Force TLS 1.2 for the GitHub API
         local securityProtocolType = dotNetClass "System.Net.SecurityProtocolType"
         local servicePointManager = dotNetClass "System.Net.ServicePointManager"
         servicePointManager.SecurityProtocol = securityProtocolType.Tls12
 
         local http = dotNetObject "System.Net.WebClient"
         http.Headers.Add "User-Agent" "MaxScript"
-        
-        -- Anti-Cache
+
+        -- Cache-busting
         local cacheBuster = (random 1 9999999) as string
         remoteVer = trimRight (http.DownloadString (baseRawURL + "version.txt?t=" + cacheBuster))
         fetchOK   = true
@@ -64,23 +64,23 @@ macroScript MaxStack_About category:"MaxStack" tooltip:"À propos de MaxStack"
     )
 
     -- -----------------------------------------------
-    -- Comparaison Intelligente
+    -- Smart comparison
     -- -----------------------------------------------
     local updateAvail = fetchOK and (remoteVer != "") and (isNewerVersion remoteVer localVer)
 
     -- -----------------------------------------------
     -- UI
     -- -----------------------------------------------
-    local msg = "MaxStack v" + localVer + "\n\nGestionnaire de scripts automatisé.\n\n"
+    local msg = "MaxStack v" + localVer + "\n\nAutomated script manager.\n\n"
 
     if not fetchOK then
-        msg += "⚠ Impossible de vérifier les mises à jour (pas de connexion ?)."
+        msg += "⚠ Could not check for updates (no connection?)."
     else if updateAvail then
-        msg += "🔔 Mise à jour disponible : v" + remoteVer + "\n(cliquez OK pour installer)"
+        msg += "🔔 Update available: v" + remoteVer + "\n(click OK to install)"
     else
-        msg += "✔ Vous avez la dernière version."
+        msg += "✔ You have the latest version."
 
-    -- Bouton OK / Annuler seulement si update dispo
+    -- OK / Cancel button only shown if an update is available
     local doUpdate = false
     if updateAvail then (
         doUpdate = (queryBox msg title:"MaxStack" beep:false)
@@ -89,11 +89,11 @@ macroScript MaxStack_About category:"MaxStack" tooltip:"À propos de MaxStack"
     )
 
     -- -----------------------------------------------
-    -- Auto-update : télécharge le .mzp et le run
+    -- Auto-update: downloads and runs the .mzp
     -- -----------------------------------------------
     if doUpdate then (
         try (
-            -- /!\ LIGNES CRUCIALES POUR GITHUB : Forcer TLS 1.2 /!\
+            -- /!\ CRITICAL LINES FOR GITHUB: force TLS 1.2 /!\
             local securityProtocolType = dotNetClass "System.Net.SecurityProtocolType"
             local servicePointManager = dotNetClass "System.Net.ServicePointManager"
             servicePointManager.SecurityProtocol = securityProtocolType.Tls12
@@ -103,19 +103,19 @@ macroScript MaxStack_About category:"MaxStack" tooltip:"À propos de MaxStack"
             local tempDir  = getDir #temp
             local mzpPath  = tempDir + "\\MaxStack_update.mzp"
 
-            -- Télécharge le .mzp depuis GitHub Releases (asset direct)
+            -- Download the .mzp from GitHub Releases (direct asset)
             local mzpURL = "https://github.com/" + githubUser + "/" + githubRepo + "/releases/latest/download/MaxStack.mzp"
             http.DownloadFile mzpURL mzpPath
 
             if doesFileExist mzpPath then (
-                -- fileIn lance l'installation de façon plus fiable que installPkg
+                -- fileIn is more reliable than installPkg for triggering the install
                 fileIn mzpPath
-                messageBox ("MaxStack mis à jour vers v" + remoteVer + ".\nRelancez 3ds Max pour appliquer.") title:"MaxStack Update"
+                messageBox ("MaxStack updated to v" + remoteVer + ".\nRestart 3ds Max to apply it.") title:"MaxStack Update"
             ) else (
-                messageBox "Téléchargement échoué. Essayez manuellement :\n" + releasesURL title:"Erreur"
+                messageBox "Download failed. Try manually:\n" + releasesURL title:"Error"
             )
         ) catch (
-            messageBox ("Erreur lors du téléchargement :\n" + (getCurrentException()) + "\n\nLien manuel :\n" + releasesURL) title:"Erreur"
+            messageBox ("Error while downloading:\n" + (getCurrentException()) + "\n\nManual link:\n" + releasesURL) title:"Error"
         )
     )
 )

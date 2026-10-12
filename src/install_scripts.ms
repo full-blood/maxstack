@@ -1,15 +1,15 @@
 -- clearListener()
 print "install maxstack menu..."
 
--- Temp folder et user macros
+-- Temp folder and user macros
 tempDir = GetDir #temp
 userMacroDir = GetDir #userMacros
 
--- Exceptions : chemins spéciaux
+-- Exceptions: special paths
 maxstackMNXPath = "C:\\Users\\" + sysInfo.username + "\\Autodesk\\3ds Max 2026\\User Settings\\MaxStack.mnx"
 maxstackLoaderPath = "C:\\Users\\" + sysInfo.username + "\\AppData\\Local\\Autodesk\\3dsMax\\2026 - 64bit\\ENU\\scripts\\startup\\MaxStack_loader.ms"
 
--- Copie explicite des fichiers spéciaux AVANT la boucle générique
+-- Explicitly copy special files BEFORE the generic loop
 if doesFileExist (tempDir + "\\MaxStack.mnx") then (
     if doesFileExist maxstackMNXPath then deleteFile maxstackMNXPath
     (dotNetClass "System.IO.File").Copy (tempDir + "\\MaxStack.mnx") maxstackMNXPath
@@ -22,12 +22,12 @@ if doesFileExist (tempDir + "\\MaxStack_loader.ms") then (
     format "copied MaxStack_loader.ms to %\n" maxstackLoaderPath
 )
 
--- Boucle générique pour les autres fichiers (.ms, .mcr, .py) vers userMacros
+-- Generic loop for the other files (.ms, .mcr, .py) into userMacros
 for f in getFiles (tempDir + "\\*.*") do (
-    local fname = getFilenameFile f   -- nom sans extension
-    local ext   = getFilenameType f   -- extension avec le point
+    local fname = getFilenameFile f   -- name without extension
+    local ext   = getFilenameType f   -- extension with the dot
 
-    -- Exclure les fichiers spéciaux déjà traités
+    -- Exclude special files already handled
     local fullname = fname + ext
     if fullname == "MaxStack.mnx"      then continue
     if fullname == "MaxStack_loader.ms" then continue

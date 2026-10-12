@@ -2,21 +2,20 @@
 ================================================================================
 Script Name: Pivot_SaveRecover
 Category: MaxStack
-Description: Enregistre et restaure la position du pivot des objets de la
-             scène, avec gestion du groupe mère et des offsets pour les
-             copies.
-             - Get Position : Enregistre la position actuelle du pivot de
-               l'objet sélectionné (ou du groupe mère si plusieurs objets
-               sont sélectionnés).
-             - Recover Position : Restaure le pivot de l'objet à la position
-               enregistrée (la géométrie ne bouge pas). Calcule et mémorise
-               au passage l'offset entre le pivot "de travail" et le pivot
-               d'origine restauré.
-             - Recover with Offset : Applique ce même offset au pivot de
-               l'objet actuellement sélectionné. Utile pour une copie ayant
-               hérité du pivot "de travail" d'un objet source.
-             - Recover Multiple w/Offset : Applique l'offset individuellement
-               à chaque objet de la sélection courante.
+Description: Saves and restores the pivot position of scene objects, with
+             support for the parent group and offsets for copies.
+             - Get Position: Saves the current pivot position of the
+               selected object (or of the parent group if multiple objects
+               are selected).
+             - Recover Position: Restores the object's pivot to the saved
+               position (the geometry doesn't move). Along the way, it
+               computes and remembers the offset between the "working"
+               pivot and the restored original pivot.
+             - Recover with Offset: Applies that same offset to the pivot
+               of the currently selected object. Useful for a copy that
+               inherited the "working" pivot of a source object.
+             - Recover Multiple w/Offset: Applies the offset individually
+               to each object in the current selection.
 ================================================================================
 */
 macroScript Pivot_SaveRecover
@@ -35,7 +34,7 @@ macroScript Pivot_SaveRecover
     (
         if selection.count == 0 then
         (
-            messageBox "Aucun objet sélectionné." title:"Pivot"
+            messageBox "No object selected." title:"Pivot"
             undefined
         )
         else if selection.count == 1 then
@@ -56,9 +55,9 @@ macroScript Pivot_SaveRecover
         button btnRecoverMultiple "Recover Multiple w/Offset" width:220 height:28 offset:[0,8]
         label lblStatus "" width:220 height:40 offset:[0,10]
 
-        local savedPos = undefined      -- position "d'origine" à restaurer
-        local savedTarget = undefined   -- objet sur lequel savedPos a été pris
-        local savedOffset = undefined   -- delta (recoverPos - pivot de travail)
+        local savedPos = undefined      -- "original" position to restore
+        local savedTarget = undefined   -- object savedPos was captured from
+        local savedOffset = undefined   -- delta (recoverPos - working pivot)
 
         on btnGet pressed do
         (
@@ -69,7 +68,7 @@ macroScript Pivot_SaveRecover
                 savedTarget = target
                 setUserProp target "SavedPivotPos" (savedPos as string)
                 lblStatus.text = target.name + " : " + (savedPos as string)
-                format "Pivot enregistré pour '%' : %\n" target.name savedPos
+                format "Pivot saved for '%': %\n" target.name savedPos
             )
         )
 
@@ -86,8 +85,8 @@ macroScript Pivot_SaveRecover
                 )
                 else
                 (
-                    -- pas de valeur en mémoire pour cet objet : on relit la
-                    -- user property (utile après réouverture de la scène)
+                    -- no value in memory for this object: read it back from the
+                    -- user property (useful after reopening the scene)
                     local propStr = getUserProp target "SavedPivotPos"
                     if propStr != undefined and propStr != "" then
                         posToApply = execute propStr
@@ -95,16 +94,16 @@ macroScript Pivot_SaveRecover
 
                 if posToApply != undefined then
                 (
-                    -- offset entre le pivot de travail actuel et le pivot d'origine
+                    -- offset between the current working pivot and the original pivot
                     savedOffset = posToApply - target.transform.pos
 
                     target.pivot = posToApply
-                    lblStatus.text = target.name + " restauré"
-                    format "Pivot de '%' restauré à : % (offset mémorisé : %)\n" target.name posToApply savedOffset
+                    lblStatus.text = target.name + " restored"
+                    format "Pivot of '%' restored to: % (offset remembered: %)\n" target.name posToApply savedOffset
                 )
                 else
                 (
-                    messageBox "Aucune position enregistrée pour cet objet." title:"Pivot"
+                    messageBox "No saved position for this object." title:"Pivot"
                 )
             )
         )
@@ -116,14 +115,14 @@ macroScript Pivot_SaveRecover
             (
                 if savedOffset == undefined then
                 (
-                    messageBox "Aucun offset mémorisé. Fais d'abord un 'Recover Position' sur l'objet d'origine." title:"Pivot"
+                    messageBox "No offset remembered. Run 'Recover Position' on the original object first." title:"Pivot"
                 )
                 else
                 (
                     local newPos = target.transform.pos + savedOffset
                     target.pivot = newPos
-                    lblStatus.text = target.name + " décalé de l'offset"
-                    format "Pivot de '%' décalé de l'offset % -> %\n" target.name savedOffset newPos
+                    lblStatus.text = target.name + " offset applied"
+                    format "Pivot of '%' offset by % -> %\n" target.name savedOffset newPos
                 )
             )
         )
@@ -132,11 +131,11 @@ macroScript Pivot_SaveRecover
         (
             if selection.count == 0 then
             (
-                messageBox "Aucun objet sélectionné." title:"Pivot"
+                messageBox "No object selected." title:"Pivot"
             )
             else if savedOffset == undefined then
             (
-                messageBox "Aucun offset mémorisé. Fais d'abord un 'Recover Position' sur l'objet d'origine." title:"Pivot"
+                messageBox "No offset remembered. Run 'Recover Position' on the original object first." title:"Pivot"
             )
             else
             (
@@ -147,8 +146,8 @@ macroScript Pivot_SaveRecover
                     obj.pivot = newPos
                     cnt += 1
                 )
-                lblStatus.text = (cnt as string) + " objets décalés de l'offset"
-                format "% objets décalés de l'offset %\n" cnt savedOffset
+                lblStatus.text = (cnt as string) + " objects offset"
+                format "% objects offset by %\n" cnt savedOffset
             )
         )
     )

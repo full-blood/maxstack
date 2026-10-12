@@ -1,15 +1,15 @@
 macroScript MaxStack_SplineFromModifier
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Select the reference spline set in Array, Path Deform or Sweep"
     buttonText:"Spline from modifier"
 (
     if selection.count == 0 then (
-        messageBox "Aucun objet sélectionné."
+        messageBox "No object selected."
     ) else (
         local obj = selection[1]
         local targetRef = undefined
 
-        -- 1. Recherche du modifier et de sa référence
+        -- 1. Look for the modifier and its reference
         for m in obj.modifiers while targetRef == undefined do (
             if classof m == Arraymodifier then (
                 if m.type == 2 and m.referenceSpline != undefined then targetRef = m.referenceSpline
@@ -24,34 +24,34 @@ macroScript MaxStack_SplineFromModifier
                 )
             )
         )
-        
-        -- 2. Résolution de la référence vers un Node sélectionnable
+
+        -- 2. Resolve the reference to a selectable Node
         if targetRef != undefined then (
             local finalNode = undefined
-            
+
             if isValidNode targetRef then (
-                finalNode = targetRef 
+                finalNode = targetRef
             ) else (
-                -- On cherche l'objet source qui possède ce BaseObject
+                -- Look for the source object that owns this BaseObject
                 local allNodes = refs.dependentNodes targetRef
                 for n in allNodes where isValidNode n and n != obj do (
                     finalNode = n
-                    break 
+                    break
                 )
             )
 
-            -- 3. Sélection et affichage
+            -- 3. Select and display
             if finalNode != undefined then (
-                -- Si l'objet est caché, on l'affiche pour pouvoir le voir/modifier
+                -- If the object is hidden, unhide it so it can be seen/edited
                 if finalNode.isHidden then finalNode.isHidden = false
-                
+
                 select finalNode
-                format "Succès : '%' sélectionnée.\n" finalNode.name
+                format "Success: '%' selected.\n" finalNode.name
             ) else (
-                messageBox "Référence trouvée, mais l'objet source n'existe plus ou est introuvable."
+                messageBox "Reference found, but the source object no longer exists or can't be found."
             )
         ) else (
-            messageBox "Aucune spline de référence (Array, Path, Sweep Custom) détectée sur cet objet."
+            messageBox "No reference spline (Array, Path, Sweep Custom) detected on this object."
         )
     )
 )

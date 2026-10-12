@@ -2,23 +2,23 @@
 ================================================================================
 Script Name: Aligner
 Category: MaxStack
-Description: Cree un Tape temporaire depuis la selection courante, parent les 
-             objets selectionnes de premier niveau au Tape head, puis permet de 
-             recaler le target sur le head en X, Y ou Z. L'option 2D garde le 
-             target au meme niveau Z pendant la creation. Les boutons H et T 
-             selectionnent rapidement le Tape head ou le target.
+Description: Creates a temporary Tape from the current selection, parents the
+             selected top-level objects to the Tape head, then lets you snap
+             the target onto the head on X, Y or Z. The 2D option keeps the
+             target at the same Z level while creating it. The H and T
+             buttons quickly select the Tape head or target.
 ================================================================================
 */
 
-macroscript MaxStack_Aligner
+macroScript MaxStack_Aligner
 toolTip:"Aligner"
 category:"MaxStack"
 buttonText:"Aligner"
 (
--- test si undefined tapeAlignArray[1]
+-- check if tapeAlignArray[1] is undefined
 
 
-try(destroydialog AlignerRollout)catch() 
+try(destroydialog AlignerRollout)catch()
 global objs = #()
 global tapeAlignArray = #()
 fn getTape n = (
@@ -28,7 +28,7 @@ fn getTape n = (
 fn getCurrentTape = (
 	if tapeAlignArray.count > 0 and isValidNode tapeAlignArray[1] then tapeAlignArray[1] else undefined
 )
-		
+
 rollout AlignerRollout "Aligner tool" width:145 height:70 (
 	button 'btn1' "Tape" pos:[10,10] width:45 height:20 align:#left toolTip:"Create a temporary Tape from the current selection"
 	checkbox 'chkb1' "2D" pos:[60,10] width:35 height:20 align:#left checked:true toolTip:"Keep the target on the same Z level while creating the Tape"
@@ -37,22 +37,22 @@ rollout AlignerRollout "Aligner tool" width:145 height:70 (
 	button 'btn2' "X" pos:[10,40] width:25 height:20 align:#left toolTip:"Move the target X to the Tape head X"
 	button 'btn3' "Y" pos:[40,40] width:25 height:20 align:#left toolTip:"Move the target Y to the Tape head Y"
 	button 'btn4' "Z" pos:[70,40] width:25 height:20 align:#left toolTip:"Move the target Z to the Tape head Z"
-	
+
 	-- create a tape
 	on btn1 pressed do (
 		try(
 		tapeAlignArray = #()
-		
+
 		sel = #()
 		sel = getCurrentSelection()
 		gr_parent = #()
-	
+
 		for i in sel do (
 			if (i.parent == undefined) or ((findItem sel i.parent) == 0) then (
 				append gr_parent i
 			)
 		)
-		
+
 		snapMode.active = true
 		startObjectCreation tape returnNewNodes:true name:"ok" newNodeCallback:getTape
 		if chkb1.checked  == true then (

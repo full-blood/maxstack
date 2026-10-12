@@ -2,8 +2,7 @@
 ================================================================================
 Script Name: MaxStack_Cameras_Exclude_Manager
 Category: MaxStack
-Description: Gestionnaire d'exclusion/inclusion pour toutes les caméras de la
-             scène.
+Description: Exclusion/inclusion manager for all cameras in the scene.
 ================================================================================
 */
 

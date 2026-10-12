@@ -2,50 +2,50 @@
 ================================================================================
 Script Name: MaxStack_SelectSameParent
 Category: MaxStack
-Description: Sélectionne tous les objets appartenant au même parent (ou groupe) 
-             que l'objet actuellement sélectionné. 
-             Optimisation : Utilise les propriétés hiérarchiques natives de 
-             3ds Max (parentNode.children) au lieu de boucler sur toute la scène,
-             ce qui garantit une exécution instantanée même sur de gros fichiers.
+Description: Selects all objects belonging to the same parent (or group) as
+             the currently selected object.
+             Optimization: uses 3ds Max's native hierarchy properties
+             (parentNode.children) instead of looping over the whole scene,
+             guaranteeing instant execution even on large files.
 ================================================================================
 */
 
 macroScript MaxStack_SelectSameParent
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Select all objects in the same group or parent"
     buttonText:"Sel. same Group parent"
 (
-    -- 1. On sécurise la sélection en prenant le premier objet sélectionné
-    -- (Évite les erreurs si l'utilisateur a sélectionné plusieurs objets avec '$')
+    -- 1. Safely grab the first selected object
+    -- (Avoids errors if the user selected multiple objects with '$')
     local currentObj = selection[1]
-    
+
     if isValidNode currentObj then
     (
-        -- 2. On récupère le noeud parent de l'objet
+        -- 2. Get the object's parent node
         local parentNode = currentObj.parent
-        
-        -- 3. On vérifie si l'objet a bien un parent (s'il est dans un groupe)
+
+        -- 3. Check whether the object actually has a parent (i.e. is inside a group)
         if isValidNode parentNode then
         (
-            -- 4. On désélectionne tout (clearSelection() est plus rapide et propre que "max select none")
+            -- 4. Deselect everything (clearSelection() is faster and cleaner than "max select none")
             clearSelection()
-            
-            -- 5. On sélectionne directement tous les enfants de ce parent
-            -- Cela remplace ta boucle "for o in objects" de manière beaucoup plus légère
+
+            -- 5. Directly select all children of this parent
+            -- This replaces a "for o in objects" loop much more efficiently
             select parentNode.children
-            
-            -- Optionnel : Petit retour dans le MAXScript Listener pour vérifier que tout s'est bien passé
-            format ">> % objets sélectionnés appartenant au parent : %\n" parentNode.children.count parentNode.name
+
+            -- Optional: brief feedback in the MAXScript Listener to confirm it worked
+            format ">> % object(s) selected belonging to parent: %\n" parentNode.children.count parentNode.name
         )
         else
         (
-            -- L'objet est à la racine, il n'a pas de parent
-            messageBox "L'objet sélectionné n'a pas de parent ou n'appartient à aucun groupe." title:"Info MaxStack"
+            -- The object is at the root, it has no parent
+            messageBox "The selected object has no parent and doesn't belong to any group." title:"MaxStack Info"
         )
     )
     else
     (
-        -- Aucun objet n'était sélectionné au lancement du script
-        messageBox "Veuillez sélectionner au moins un objet." title:"Erreur MaxStack"
+        -- No object was selected when the script started
+        messageBox "Please select at least one object." title:"MaxStack Error"
     )
 )

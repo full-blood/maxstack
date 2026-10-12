@@ -2,52 +2,51 @@
 ================================================================================
 Script Name: MaxStack_SelectUnselectGroup
 Category: MaxStack
-Description: Ouvre récursivement tous les groupes de la sélection actuelle, 
-             puis désélectionne les conteneurs de groupes (Group Heads) pour ne 
-             garder sélectionnés que les objets standard de la sélection initiale.
-             Optimisation : Utilisation de 'isGroupHead' pour préserver les 
-             Helpers légitimes, et sélection par tableau (Array) pour de 
-             meilleures performances.
+Description: Recursively opens every group in the current selection, then
+             deselects the group containers (Group Heads) so only the
+             standard objects from the initial selection remain selected.
+             Optimization: uses 'isGroupHead' to preserve legitimate
+             Helpers, and array-based selection for better performance.
 ================================================================================
 */
 
 macroScript MaxStack_SelectUnselectGroup
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Open groups recursively and unselect group heads"
     buttonText:"Unsel. Group"
 (
-    -- 1. On stocke la sélection de départ dans un tableau figé
+    -- 1. Store the initial selection in a fixed array
     local sel_all = selection as array
-    
+
     if sel_all.count > 0 then
     (
         local sel_NoGroup = #()
-        
-        -- 2. On désactive temporairement le rafraîchissement de la vue pour accélérer le processus
-        with redraw off 
+
+        -- 2. Temporarily disable viewport refresh to speed things up
+        with redraw off
         (
-            -- 3. On ouvre tous les groupes de la sélection de manière récursive
+            -- 3. Recursively open every group in the selection
             max group open recursively
-            
-            -- 4. On filtre le tableau de départ pour exclure les conteneurs de groupe
-            for obj in sel_all do 
+
+            -- 4. Filter the initial array to exclude group containers
+            for obj in sel_all do
             (
-                -- Si l'objet N'EST PAS un conteneur de groupe, on le garde
-                if not (isGroupHead obj) do 
+                -- Keep the object if it's NOT a group container
+                if not (isGroupHead obj) do
                 (
                     append sel_NoGroup obj
                 )
             )
-            
-            -- 5. On remplace directement la sélection actuelle par notre liste filtrée
+
+            -- 5. Replace the current selection directly with our filtered list
             select sel_NoGroup
         )
-        
-        -- Optionnel : Petit retour d'information dans le Listener
-        format ">> Groupes ouverts récursivement. % objet(s) conservé(s) en sélection.\n" sel_NoGroup.count
+
+        -- Optional: brief feedback in the Listener
+        format ">> Groups opened recursively. % object(s) kept in selection.\n" sel_NoGroup.count
     )
     else
     (
-        messageBox "Veuillez sélectionner au moins un objet ou un groupe." title:"Erreur MaxStack"
+        messageBox "Please select at least one object or group." title:"MaxStack Error"
     )
 )

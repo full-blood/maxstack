@@ -2,61 +2,61 @@
 ================================================================================
 Script Name: MaxStack_SelectWithoutLightsGroups
 Category: MaxStack
-Description: Filtre la sélection actuelle pour en exclure les lumières, les 
-             proxys (CProxy), les objets cibles (Targetobject) et les 
-             conteneurs de groupes. Les groupes préalablement sélectionnés 
-             sont ouverts avant d'appliquer le filtre.
-             Optimisation : Utilisation de "isGroupHead" plutôt que d'exclure 
-             tous les objets de classe "helper". Sélection finale par tableau 
-             pour des performances instantanées.
+Description: Filters the current selection to exclude lights, proxies
+             (CProxy), target objects (Targetobject) and group containers.
+             Any groups already selected are opened before the filter is
+             applied.
+             Optimization: uses "isGroupHead" rather than excluding every
+             object of class "helper". Final selection is array-based for
+             instant performance.
 ================================================================================
 */
 
 macroScript MaxStack_SelectWithoutLightsGroups
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Select without Lights & Groups"
     buttonText:"Sel. without lights/groups"
 (
-    -- 1. On stocke la sélection de départ dans un tableau figé
+    -- 1. Store the initial selection in a fixed array
     local sel = selection as array
-    
+
     if sel.count > 0 then
     (
         local itemsToKeep = #()
-        
-        -- 2. On ouvre les groupes actuellement sélectionnés (comme dans ton script original)
+
+        -- 2. Open the currently selected groups (as in the original script)
         max group open
-        
-        -- 3. On filtre les éléments du tableau de départ
-        for obj in sel do 
+
+        -- 3. Filter the elements of the initial array
+        for obj in sel do
         (
-            -- On isole les conditions pour que le code soit plus lisible
+            -- Isolate the conditions to keep the code readable
             local isLight = (superClassOf obj == light)
             local isCProxy = (classOf obj == CProxy)
             local isTarget = (classOf obj == Targetobject)
             local isGroup = (isGroupHead obj)
-            
-            -- Si l'objet ne correspond à AUCUNE de ces catégories, on le garde
+
+            -- Keep the object if it matches NONE of these categories
             if not (isLight or isCProxy or isTarget or isGroup) do
             (
                 append itemsToKeep obj
             )
         )
-        
-        -- 4. On vide la sélection de la scène
+
+        -- 4. Clear the scene selection
         clearSelection()
-        
-        -- 5. On sélectionne tous les objets validés d'un seul coup
+
+        -- 5. Select all validated objects in one go
         if itemsToKeep.count > 0 do
         (
             select itemsToKeep
         )
-        
-        -- Optionnel : Petit retour d'information dans le Listener
-        format ">> Sélection filtrée : % objet(s) conservé(s).\n" itemsToKeep.count
+
+        -- Optional: brief feedback in the Listener
+        format ">> Filtered selection: % object(s) kept.\n" itemsToKeep.count
     )
     else
     (
-        messageBox "Veuillez d'abord sélectionner des objets." title:"Info MaxStack"
+        messageBox "Please select some objects first." title:"MaxStack Info"
     )
 )
