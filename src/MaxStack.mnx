@@ -116,4 +116,5 @@
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="041cd7fc-3983-4e04-8a31-09b023a4616a" ActionId="647394-MaxStack_Aligner`MaxStack"/>
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="9825abbb-3c6f-4c10-a2e5-7b8b667ae390" ActionId="647394-Pivot_SaveRecover`MaxStack"/>
     <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="fccd8db2-3530-4bb5-a951-f7b4f54b7b97" ActionId="647394-MaxStack_GetAngle`MaxStack" BeforeId="b709bd83-e2e5-4763-b4bd-9b91fc3f928d"/>
+    <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="d865180c-c9ab-4e09-a5b0-155b934e4524" ActionId="647394-MaxStack_ConvertToCoronaBitmap`MaxStack"/>
 </MaxMenuTransformations>
