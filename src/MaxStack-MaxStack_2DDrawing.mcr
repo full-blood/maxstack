@@ -10,7 +10,9 @@ Description: Draws and edits precise 2D lines from one window. To draw, click
              its line, any other vertex starts a new line. Icon buttons edit
              existing curves. Join extends or trims the closest ends
              of two open curves to their Top view intersection and welds
-             them. Flatten moves every point of a curve to the Z height of
+             them; it also joins two segments selected on the same curve,
+             removing the segments between them or closing the curve,
+             depending on where they meet. Flatten moves every point of a curve to the Z height of
              its first point. Offset Segment moves the selected straight
              segment parallel to itself and keeps it connected: straight
              neighbors are extended or trimmed, while aligned or curved
@@ -171,6 +173,12 @@ macroScript MaxStack_2DDrawing
         isValidNode obj and superClassOf obj == Shape and canConvertTo obj SplineShape
     )
 
+    fn isEditableSpline obj =
+    (
+        isValidNode obj and obj.modifiers.count == 0 and \
+        (classOf obj == Line or classOf obj == SplineShape)
+    )
+
     -- Each result is #(isClosed, knots, inVecs, outVecs, segmentTypes).
     -- A temporary copy is read, so parametric shapes work and the original
     -- objects stay untouched.
@@ -311,8 +319,8 @@ macroScript MaxStack_2DDrawing
         #(l1, l2, (pos1 + pos2) / 2.0, distance pos1 pos2)
     )
 
-    -- Returns #(location1, location2, position), or undefined. The chosen
-    -- intersection needs the least total extension and trimming.
+    -- Returns #(location1, location2, position, cost), or undefined. The cost
+    -- is the total extension and trimming; the lowest cost is chosen.
     fn findJoint pcs1 pcs2 =
     (
         local end1 = pcs1[pcs1.count][5]
@@ -322,7 +330,7 @@ macroScript MaxStack_2DDrawing
 
         if (length gap) < 0.001 then
         (
-            best = #(#(0, 0.0), #(0, 0.0), (end1 + end2) / 2.0)
+            best = #(#(0, 0.0), #(0, 0.0), (end1 + end2) / 2.0, 0.0)
         )
         else
         (
@@ -374,7 +382,7 @@ macroScript MaxStack_2DDrawing
                                 if (cost1 + cost2) < bestCost do
                                 (
                                     bestCost = cost1 + cost2
-                                    best = #(l1, l2, hit[3])
+                                    best = #(l1, l2, hit[3], bestCost)
                                 )
                             )
                         )
@@ -393,7 +401,7 @@ macroScript MaxStack_2DDrawing
                    (abs (cross2D dir1 dir2)) < 0.001 and \
                    (abs (cross2D dir1 gap)) < (amax 0.001 (gapLen * 0.0001)) do
                 (
-                    best = #(#(0, gapLen / 2.0), #(0, gapLen / 2.0), (end1 + end2) / 2.0)
+                    best = #(#(0, gapLen / 2.0), #(0, gapLen / 2.0), (end1 + end2) / 2.0, gapLen)
                 )
             )
         )
@@ -446,16 +454,20 @@ macroScript MaxStack_2DDrawing
         res
     )
 
-    fn writePieces obj pcs offset =
+    -- Writes the pieces as a new spline, added after the existing ones.
+    -- For a closed result, the last piece must end where the first starts.
+    fn addPiecesSpline obj pcs offset closeResult =
     (
-        for s = (numSplines obj) to 1 by -1 do deleteSpline obj s
         addNewSpline obj
+        local s = numSplines obj
+        local knotCount = if closeResult then pcs.count else pcs.count + 1
+        local handles = #()
 
         in coordsys world
         (
-            for k = 1 to pcs.count + 1 do
+            for k = 1 to knotCount do
             (
-                local prevPc = if k > 1 then pcs[k - 1] else undefined
+                local prevPc = if k > 1 then pcs[k - 1] else (if closeResult then pcs[pcs.count] else undefined)
                 local nextPc = if k <= pcs.count then pcs[k] else undefined
                 local pos = if nextPc != undefined then nextPc[2] else prevPc[5]
                 local prevCurve = prevPc != undefined and not prevPc[1]
@@ -475,13 +487,32 @@ macroScript MaxStack_2DDrawing
                     (
                         if (dot (normalize inDir) (normalize outDir)) > 0.999999 do knotType = #bezier
                     )
-                    addKnot obj 1 knotType segType (pos + offset) (inPos + offset) (outPos + offset)
+                    addKnot obj s knotType segType (pos + offset) (inPos + offset) (outPos + offset)
+                    append handles #(k, inPos + offset, outPos + offset)
                 )
                 else
-                    addKnot obj 1 #corner segType (pos + offset)
+                    addKnot obj s #corner segType (pos + offset)
+            )
+
+            -- Closing adds a segment, so set its type and the handles again
+            if closeResult do
+            (
+                close obj s
+                for k = 1 to knotCount do setSegmentType obj s k (if pcs[k][1] then #line else #curve)
+                for h in handles do
+                (
+                    setInVec obj s h[1] h[2]
+                    setOutVec obj s h[1] h[3]
+                )
             )
         )
         updateShape obj
+    )
+
+    fn writePieces obj pcs offset =
+    (
+        for s = (numSplines obj) to 1 by -1 do deleteSpline obj s
+        addPiecesSpline obj pcs offset false
     )
 
     fn joinTopViewCurves nodes =
@@ -607,23 +638,216 @@ macroScript MaxStack_2DDrawing
         if ready then nodes else #()
     )
 
+    -- One piece per segment, including the closing one. Segments with no
+    -- length in the Top view are undefined, so the numbering still matches.
+    fn readSegmentPieces obj s origin =
+    (
+        in coordsys world
+        (
+            local n = numKnots obj s
+            local segCount = if (isClosed obj s) then n else n - 1
+            for k = 1 to segCount collect
+            (
+                local k2 = if k == n then 1 else k + 1
+                local p0 = (getKnotPoint obj s k) - origin
+                local p1 = (getOutVec obj s k) - origin
+                local p2 = (getInVec obj s k2) - origin
+                local p3 = (getKnotPoint obj s k2) - origin
+                p0.z = 0; p1.z = 0; p2.z = 0; p3.z = 0
+
+                local isLineSeg = (getSegmentType obj s k) == #line
+                local size = distance p0 p3
+                if not isLineSeg do size = amax #(size, distance p0 p1, distance p0 p2)
+                if size > 0.001 then (makePiece p0 p1 p2 p3 isLineSeg) else undefined
+            )
+        )
+    )
+
+    fn getPieceRange pcs first last =
+    (
+        for k = first to last where pcs[k] != undefined collect pcs[k]
+    )
+
+    -- Joins two segments of one object. Each item in picks is
+    -- #(splineId, segmentId). Other splines in the object are not changed.
+    fn joinSegments obj picks =
+    (
+        local noJointText = "These segments do not meet in the Top view, even when extended.\nThey may be parallel or meet on the wrong side."
+        local errorText = undefined
+        local result = undefined
+        local closeResult = false
+        local zKnot = 1
+
+        local s1 = picks[1][1]
+        local s2 = picks[2][1]
+        local i = picks[1][2]
+        local j = picks[2][2]
+        if s1 > s2 or (s1 == s2 and i > j) do
+        (
+            swap s1 s2
+            swap i j
+        )
+
+        local origin = in coordsys world (getKnotPoint obj s1 1)
+        local pcs1 = readSegmentPieces obj s1 origin
+        local pcs2 = readSegmentPieces obj s2 origin
+        local seg1 = pcs1[i]
+        local seg2 = pcs2[j]
+
+        if seg1 == undefined or seg2 == undefined then
+        (
+            errorText = "One of the segments has no length in the Top view."
+        )
+        else if s1 == s2 then
+        (
+            local m = pcs1.count
+            local closedSpline = isClosed obj s1
+
+            if j == i + 1 or (closedSpline and i == 1 and j == m) then
+            (
+                errorText = "These segments are already connected."
+            )
+            else
+            (
+                -- Inner: the segments meet between i and j, so the segments
+                -- between them are removed. Outer: they meet on the other
+                -- side, which closes the curve. Outer would remove the ends
+                -- of an open curve, unless the first and last are selected.
+                local inner = findJoint #(seg1) (reversePieces #(seg2))
+                local outer = undefined
+                if closedSpline or (i == 1 and j == m) do
+                    outer = findJoint (reversePieces #(seg1)) #(seg2)
+
+                if inner != undefined and (outer == undefined or inner[4] <= outer[4]) then
+                (
+                    local part1 = fitToJoint #(seg1) inner[1] inner[3]
+                    local part2 = reversePieces (fitToJoint (reversePieces #(seg2)) inner[2] inner[3])
+                    local before = getPieceRange pcs1 1 (i - 1)
+                    local after = getPieceRange pcs1 (j + 1) m
+                    result = if closedSpline then (part2 + after + before + part1) else (before + part1 + part2 + after)
+                    closeResult = closedSpline
+                    zKnot = i + 1
+                )
+                else if outer != undefined then
+                (
+                    local part1 = reversePieces (fitToJoint (reversePieces #(seg1)) outer[1] outer[3])
+                    local part2 = fitToJoint #(seg2) outer[2] outer[3]
+                    result = part1 + (getPieceRange pcs1 (i + 1) (j - 1)) + part2
+                    closeResult = true
+                    zKnot = i
+                )
+                else
+                    errorText = noJointText
+            )
+        )
+        else if (isClosed obj s1) or (isClosed obj s2) then
+        (
+            errorText = "Segments on different splines can only be joined if both splines are open."
+        )
+        else
+        (
+            -- Different splines: only their first and last segments have a
+            -- free end. A single segment can be joined at either end.
+            local ends1 = #()
+            local ends2 = #()
+            if i == 1 do append ends1 #start
+            if i == pcs1.count do append ends1 #end
+            if j == 1 do append ends2 #start
+            if j == pcs2.count do append ends2 #end
+
+            if ends1.count == 0 or ends2.count == 0 then
+            (
+                errorText = "On different splines, select the first or last segment of each spline."
+            )
+            else
+            (
+                local best = undefined
+                local bestEnds = undefined
+                for e1 in ends1 do
+                (
+                    for e2 in ends2 do
+                    (
+                        local dir1 = if e1 == #end then #(seg1) else (reversePieces #(seg1))
+                        local dir2 = if e2 == #end then #(seg2) else (reversePieces #(seg2))
+                        local joint = findJoint dir1 dir2
+                        if joint != undefined and (best == undefined or joint[4] < best[4]) do
+                        (
+                            best = joint
+                            bestEnds = #(e1, e2)
+                        )
+                    )
+                )
+
+                if best == undefined then
+                    errorText = noJointText
+                else
+                (
+                    -- Make both splines finish with their selected segment
+                    local all1 = getPieceRange pcs1 1 pcs1.count
+                    local all2 = getPieceRange pcs2 1 pcs2.count
+                    if bestEnds[1] == #start do all1 = reversePieces all1
+                    if bestEnds[2] == #start do all2 = reversePieces all2
+
+                    local part1 = fitToJoint #(all1[all1.count]) best[1] best[3]
+                    local part2 = reversePieces (fitToJoint #(all2[all2.count]) best[2] best[3])
+                    local rest1 = getPieceRange all1 1 (all1.count - 1)
+                    local rest2 = reversePieces (getPieceRange all2 1 (all2.count - 1))
+                    result = rest1 + part1 + part2 + rest2
+                    zKnot = if bestEnds[1] == #end then (numKnots obj s1) else 1
+                )
+            )
+        )
+
+        if errorText != undefined then
+        (
+            messageBox errorText title:"MaxStack Info"
+            "Nothing joined"
+        )
+        else
+        (
+            -- Like the two-curve join, use the height of the first joined end
+            local zPos = in coordsys world (getKnotPoint obj s1 zKnot)
+            undo "2D Drawing: Join Segments" on
+            (
+                if s2 != s1 do deleteSpline obj s2
+                deleteSpline obj s1
+                addPiecesSpline obj result [origin.x, origin.y, zPos.z] closeResult
+            )
+            redrawViews()
+            "Segments joined"
+        )
+    )
+
     fn runJoin =
     (
-        local nodes = getCurvesToJoin()
-        if nodes.count == 0 then "Join cancelled"
-        else if joinTopViewCurves nodes then "Curves joined"
-        else "Nothing joined"
+        -- Only use selected segments while Segment mode is active: 3ds Max
+        -- remembers them after leaving it
+        local picks = #()
+        if selection.count == 1 and subObjectLevel == 2 and isEditableSpline selection[1] do
+        (
+            for s = 1 to (numSplines selection[1]) do
+                for seg in (getSegSelection selection[1] s) do append picks #(s, seg)
+        )
+
+        if picks.count == 2 then
+            joinSegments selection[1] picks
+        else if picks.count > 0 then
+        (
+            messageBox ("Select exactly 2 segments to join them.\nSelected now: " + (picks.count as string) + "\n\nTo join 2 different curves, leave Segment mode first.") title:"MaxStack Info"
+            "Nothing joined"
+        )
+        else
+        (
+            local nodes = getCurvesToJoin()
+            if nodes.count == 0 then "Join cancelled"
+            else if joinTopViewCurves nodes then "Curves joined"
+            else "Nothing joined"
+        )
     )
 
     -- ------------------------------------------------------
     -- Flatten tool
     -- ------------------------------------------------------
-    fn isEditableSpline obj =
-    (
-        isValidNode obj and obj.modifiers.count == 0 and \
-        (classOf obj == Line or classOf obj == SplineShape)
-    )
-
     -- Moves all knots and handles to one world Z height; X and Y are kept
     fn flattenShape obj targetZ =
     (
@@ -1150,7 +1374,7 @@ macroScript MaxStack_2DDrawing
         button btn_finish "Finish" pos:[10, 332] width:200 height:28 tooltip:"Select the line and close this window"
 
         groupBox grp_tools "Curve tools" pos:[10, 366] width:200 height:138
-        button btn_join "" pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves to their Top view intersection"
+        button btn_join "" pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves, or two segments selected on the same curve, to their Top view intersection"
         button btn_flatten "" pos:[92, 386] width:36 height:36 tooltip:"Flatten: move all points to the Z height of the first point"
         button btn_offset "" pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected, or create a separate copy if Copy is checked"
         label lbl_offset "Offset:" pos:[20, 432] width:50
@@ -1390,9 +1614,10 @@ macroScript MaxStack_2DDrawing
                 )
                 isEditing = false
 
-                -- Join replaces its curves, so stop drawing from a line
-                -- that no longer exists
-                if hadLine and not (isValidNode oldLine) do
+                -- Join replaces or rebuilds its curves, so stop drawing from
+                -- a line that no longer exists or has been rebuilt
+                local wasRebuilt = resultText == "Segments joined" and selection[1] == oldLine
+                if hadLine and (wasRebuilt or not (isValidNode oldLine)) do
                 (
                     resetLine()
                     startPoint = undefined
