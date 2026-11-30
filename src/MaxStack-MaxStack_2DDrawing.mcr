@@ -14,7 +14,9 @@ Description: Draws and edits precise 2D lines from one window. To draw, click
              its first point. Offset Segment moves the selected straight
              segment parallel to itself and keeps it connected: straight
              neighbors are extended or trimmed, while aligned or curved
-             neighbors are connected with a perpendicular segment.
+             neighbors are connected with a perpendicular segment. With Copy
+             checked, the original is kept and the offset segment becomes a
+             separate object.
 ================================================================================
 */
 
@@ -791,7 +793,8 @@ macroScript MaxStack_2DDrawing
     -- Returns an error message, or
     -- #(newStart, newEnd, addStart, addEnd, previousMoved, nextMoved).
     -- addStart/addEnd mean that a perpendicular segment is needed there.
-    fn computeSegmentOffset obj s i dist =
+    -- A copy ignores the neighbors, so it keeps the segment's exact length.
+    fn computeSegmentOffset obj s i dist makeCopy =
     (
         local result = undefined
         in coordsys world
@@ -825,7 +828,7 @@ macroScript MaxStack_2DDrawing
                     local moved = #(false, false)
 
                     -- Segment before (1), then segment after (2)
-                    local hasNeighbor = #(closedSpline or i > 1, closedSpline or i < segCount)
+                    local hasNeighbor = #(not makeCopy and (closedSpline or i > 1), not makeCopy and (closedSpline or i < segCount))
                     local corners = #(p0, p1)
                     for e = 1 to 2 where hasNeighbor[e] do
                     (
@@ -925,6 +928,30 @@ macroScript MaxStack_2DDrawing
         )
     )
 
+    -- Creates the offset segment as a separate object. Copying the source
+    -- keeps its settings; the source and its selection stay unchanged.
+    fn createOffsetCopy obj data =
+    (
+        local newObj = copy obj
+        for s = (numSplines newObj) to 1 by -1 do deleteSpline newObj s
+        addNewSpline newObj
+        in coordsys world
+        (
+            addKnot newObj 1 #corner #line data[1]
+            addKnot newObj 1 #corner #line data[2]
+        )
+        updateShape newObj
+        newObj.pivot = data[1]
+
+        newObj.name = uniqueName (obj.name + "_Offset")
+        newObj.wirecolor = obj.wirecolor
+        newObj.material = obj.material
+        obj.layer.addNode newObj
+        newObj.parent = obj.parent
+        if isGroupMember obj do setGroupMember newObj true
+        newObj
+    )
+
     -- Lets a straight segment be added next to a curve without changing the
     -- curve: smooth and Bezier knots would link the handles on both sides
     fn makeCornerKnot obj s k =
@@ -943,7 +970,7 @@ macroScript MaxStack_2DDrawing
         )
     )
 
-    fn runSegmentOffset dist =
+    fn runSegmentOffset dist makeCopy =
     (
         local errorText = undefined
         local obj = if selection.count == 1 then selection[1] else undefined
@@ -972,12 +999,18 @@ macroScript MaxStack_2DDrawing
 
         if errorText == undefined do
         (
-            local data = computeSegmentOffset obj splineId segId dist
+            local data = computeSegmentOffset obj splineId segId dist makeCopy
             if classOf data == String then
                 errorText = data
             else
             (
-                undo "2D Drawing: Offset Segment" on (applySegmentOffset obj splineId segId data)
+                undo "2D Drawing: Offset Segment" on
+                (
+                    if makeCopy then
+                        createOffsetCopy obj data
+                    else
+                        applySegmentOffset obj splineId segId data
+                )
                 redrawViews()
             )
         )
@@ -987,6 +1020,8 @@ macroScript MaxStack_2DDrawing
             messageBox errorText title:"MaxStack Info"
             "Nothing offset"
         )
+        else if makeCopy then
+            "Offset copy created"
         else
             "Segment offset"
     )
@@ -1062,7 +1097,7 @@ macroScript MaxStack_2DDrawing
     )
 
     -- 5. Interface and drawing logic
-    rollout MaxStackDraw2D_Rollout "2D Drawing" width:220 height:488
+    rollout MaxStackDraw2D_Rollout "2D Drawing" width:220 height:512
     (
         local startPoint = undefined
         local lineObj = undefined
@@ -1114,13 +1149,14 @@ macroScript MaxStack_2DDrawing
         button btn_close "Close Shape" pos:[112, 298] width:98 height:26
         button btn_finish "Finish" pos:[10, 332] width:200 height:28 tooltip:"Select the line and close this window"
 
-        groupBox grp_tools "Curve tools" pos:[10, 366] width:200 height:114
+        groupBox grp_tools "Curve tools" pos:[10, 366] width:200 height:138
         button btn_join "" pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves to their Top view intersection"
         button btn_flatten "" pos:[92, 386] width:36 height:36 tooltip:"Flatten: move all points to the Z height of the first point"
-        button btn_offset "" pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected"
+        button btn_offset "" pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected, or create a separate copy if Copy is checked"
         label lbl_offset "Offset:" pos:[20, 432] width:50
         spinner spn_offset "" pos:[75, 430] width:125 type:#worldunits range:[-1000000, 1000000, 10] tooltip:"Use a negative value to offset to the other side"
-        label lbl_tool "" pos:[20, 456] width:180 height:18
+        checkbox chk_copy "Copy (keep original)" pos:[20, 455] width:180 checked:false tooltip:"Keep the original line and create the offset segment as a separate object"
+        label lbl_tool "" pos:[20, 480] width:180 height:18
 
         -- Modifiers or a conversion can make the line unsafe to edit
         fn isEditableLine =
@@ -1343,7 +1379,7 @@ macroScript MaxStack_2DDrawing
                     (
                         #join: runJoin()
                         #flatten: runFlatten()
-                        #offset: runSegmentOffset spn_offset.value
+                        #offset: runSegmentOffset spn_offset.value chk_copy.checked
                         #resume: resumeFromVertex()
                     )
                 )
