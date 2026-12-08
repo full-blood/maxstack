@@ -117,4 +117,15 @@
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="9825abbb-3c6f-4c10-a2e5-7b8b667ae390" ActionId="647394-Pivot_SaveRecover`MaxStack"/>
     <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="fccd8db2-3530-4bb5-a951-f7b4f54b7b97" ActionId="647394-MaxStack_GetAngle`MaxStack" BeforeId="b709bd83-e2e5-4763-b4bd-9b91fc3f928d"/>
     <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="d865180c-c9ab-4e09-a5b0-155b934e4524" ActionId="647394-MaxStack_ConvertToCoronaBitmap`MaxStack"/>
+    <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="226afda0-6b86-44c9-8be5-04daf126c0fb" ActionId="647394-MaxStack_DrawLine2D`MaxStack"/>
+    <CreateMenu ParentId="25b0a868-5954-4e8c-9697-2c84a412440f" MenuId="6e2b9bd7-172b-438f-83b2-0fd53a9ead41" Title="2D" BeforeId="6d47d29a-f50e-409c-88bd-46c58bf8cb22"/>
+    <CreateMenuAction MenuId="25b0a868-5954-4e8c-9697-2c84a412440f" Id="0eda04d4-42e8-437e-a861-1c96b8d8b590" ActionId="647394-MaxStack_DrawLine2D`MaxStack" BeforeId="6d47d29a-f50e-409c-88bd-46c58bf8cb22"/>
+    <MoveItem DestinationId="6e2b9bd7-172b-438f-83b2-0fd53a9ead41" ItemId="0eda04d4-42e8-437e-a861-1c96b8d8b590"/>
+    <CreateMenuAction MenuId="6e2b9bd7-172b-438f-83b2-0fd53a9ead41" Id="ca077037-6d5b-473c-ad88-95fc6b291d03" ActionId="647394-MaxStack_JoinCurves2D`MaxStack"/>
+    <DeleteItem Id="0eda04d4-42e8-437e-a861-1c96b8d8b590"/>
+    <DeleteItem Id="ca077037-6d5b-473c-ad88-95fc6b291d03"/>
+    <CreateMenuAction MenuId="6e2b9bd7-172b-438f-83b2-0fd53a9ead41" Id="54ddfb0d-c3b4-4120-ae1c-47cf6befef47" ActionId="647394-MaxStack_2DDrawing`MaxStack"/>
+    <CreateMenuAction MenuId="6e2b9bd7-172b-438f-83b2-0fd53a9ead41" Id="f825ec5a-bbe2-4d4d-8dc9-4667eac3c067" ActionId="647394-MaxStack_DrawLine2D`MaxStack"/>
+    <DeleteItem Id="f825ec5a-bbe2-4d4d-8dc9-4667eac3c067"/>
+    <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="4cebb5a2-4474-42c4-9efc-7b2e687146bd" ActionId="647394-MaxStack_GlassDisplayCase`MaxStack"/>
 </MaxMenuTransformations>
