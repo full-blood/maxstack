@@ -2,6 +2,7 @@ macroScript MaxStack_Mirror
     category:"MaxStack" 
     tooltip:"Mirror Tool"
     buttonText:"Mirror"
+    iconName:"MaxStack/Mirror"
 (
 	
 saveCoordCenter = getCoordCenter()

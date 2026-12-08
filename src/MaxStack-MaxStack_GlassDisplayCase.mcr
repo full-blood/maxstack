@@ -17,6 +17,7 @@ macroScript MaxStack_GlassDisplayCase
     category:"MaxStack"
     tooltip:"Build a glass display case from the selected boxes"
     buttonText:"Glass display case"
+    iconName:"MaxStack/GlassDisplayCase"
 (
     global MaxStackGlassCase_Rollout
     try (destroyDialog MaxStackGlassCase_Rollout) catch ()

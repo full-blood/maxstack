@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Source shape, filled -->
+  <path d="M10 6 V18 L3 18 Z" fill="#D9D9D9" stroke="#D9D9D9" stroke-width="1.5"/>
+  <!-- Mirrored copy, outline -->
+  <path d="M14 6 V18 L21 18 Z" stroke="#D9D9D9" stroke-width="1.5"/>
+  <!-- Mirror axis, accent -->
+  <path d="M12 3 V21" stroke="#FFA000" stroke-width="1.5" stroke-dasharray="2 2"/>
+</svg>

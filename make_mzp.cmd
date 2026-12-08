@@ -150,6 +150,12 @@ set "installfile=%outdir%\install_scripts.ms"
 >>"%installfile%" echo     format "Supprime : %%\n" f
 >>"%installfile%" echo )
 >>"%installfile%" echo.
+>>"%installfile%" echo -- -----------------------------------------------
+>>"%installfile%" echo -- Toolbar icons: usericons\MaxStack\*.svg
+>>"%installfile%" echo -- -----------------------------------------------
+>>"%installfile%" echo iconsDir = (GetDir #userIcons) + "\\MaxStack\\"
+>>"%installfile%" echo for f in getFiles (tempDir + "icons\\*.svg") do safeCopy f (iconsDir + filenameFromPath f)
+>>"%installfile%" echo.
 >>"%installfile%" echo genericFiles = #(
 
 set first=1
