@@ -1320,6 +1320,14 @@ macroScript MaxStack_2DDrawing
         bm
     )
 
+    -- Icon strips, built before the rollout: a button only takes its images
+    -- when it is declared, the images property cannot be set afterwards
+    local iconSize = 36
+    try(iconSize = (36 * getUIScaleFactor() + 0.5) as integer)catch()
+    local iconJoin = makeToolIcon #join iconSize
+    local iconFlatten = makeToolIcon #flatten iconSize
+    local iconOffset = makeToolIcon #offset iconSize
+
     -- 5. Interface and drawing logic
     rollout MaxStackDraw2D_Rollout "2D Drawing" width:220 height:512
     (
@@ -1374,9 +1382,9 @@ macroScript MaxStack_2DDrawing
         button btn_finish "Finish" pos:[10, 332] width:200 height:28 tooltip:"Select the line and close this window"
 
         groupBox grp_tools "Curve tools" pos:[10, 366] width:200 height:138
-        button btn_join "" pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves, or two segments selected on the same curve, to their Top view intersection"
-        button btn_flatten "" pos:[92, 386] width:36 height:36 tooltip:"Flatten: move all points to the Z height of the first point"
-        button btn_offset "" pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected, or create a separate copy if Copy is checked"
+        button btn_join "" images:#(iconJoin, undefined, 2, 1, 1, 2, 2) pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves, or two segments selected on the same curve, to their Top view intersection"
+        button btn_flatten "" images:#(iconFlatten, undefined, 2, 1, 1, 2, 2) pos:[92, 386] width:36 height:36 tooltip:"Flatten: move all points to the Z height of the first point"
+        button btn_offset "" images:#(iconOffset, undefined, 2, 1, 1, 2, 2) pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected, or create a separate copy if Copy is checked"
         label lbl_offset "Offset:" pos:[20, 432] width:50
         spinner spn_offset "" pos:[75, 430] width:125 type:#worldunits range:[-1000000, 1000000, 10] tooltip:"Use a negative value to offset to the other side"
         checkbox chk_copy "Copy (keep original)" pos:[20, 455] width:180 checked:false tooltip:"Keep the original line and create the offset segment as a separate object"
@@ -1823,15 +1831,6 @@ macroScript MaxStack_2DDrawing
             local arrows = #(chk_ul, chk_u, chk_ur, chk_l, chk_r, chk_dl, chk_d, chk_dr)
             local codes = #(8598, 8593, 8599, 8592, 8594, 8601, 8595, 8600)
             for i = 1 to arrows.count do arrows[i].text = bit.intAsChar codes[i]
-
-            -- Match the icons to the Windows display scale
-            local uiScale = 1.0
-            try(uiScale = getUIScaleFactor())catch()
-            local iconSize = (36 * uiScale + 0.5) as integer
-            local toolButtons = #(btn_join, btn_flatten, btn_offset)
-            local iconIds = #(#join, #flatten, #offset)
-            for i = 1 to toolButtons.count do
-                toolButtons[i].images = #(makeToolIcon iconIds[i] iconSize, undefined, 2, 1, 1, 2, 2)
 
             isWindowOpen = true
             registerRedrawViewsCallback MaxStackDraw2D_Redraw
