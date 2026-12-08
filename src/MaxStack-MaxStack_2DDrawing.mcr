@@ -1251,82 +1251,12 @@ macroScript MaxStack_2DDrawing
     )
 
     -- ------------------------------------------------------
-    -- Button icons, drawn here so no image files are needed
+    -- Button icons: SVG files installed in usericons\MaxStack.
+    -- A button with a missing icon shows a short text label instead.
     -- ------------------------------------------------------
-
-    -- Returns a strip with the enabled icon, then the disabled icon
-    fn makeToolIcon iconId size =
-    (
-        -- Lines on a 24 x 24 grid: #(start, end, isAccent, width)
-        local strokes = case iconId of
-        (
-            #join: #(
-                #([4, 7, 0], [10, 7, 0], false, 2.0),
-                #([18, 14, 0], [18, 20, 0], false, 2.0),
-                #([10, 7, 0], [18, 7, 0], true, 2.0),
-                #([18, 7, 0], [18, 14, 0], true, 2.0),
-                #([18, 7, 0], [18, 7, 0], true, 5.0)
-            )
-            #flatten: #(
-                #([4, 8, 0], [9, 4, 0], false, 2.0),
-                #([9, 4, 0], [14, 8, 0], false, 2.0),
-                #([14, 8, 0], [20, 4, 0], false, 2.0),
-                #([12, 10, 0], [12, 16, 0], true, 1.6),
-                #([9, 13, 0], [12, 16, 0], true, 1.6),
-                #([15, 13, 0], [12, 16, 0], true, 1.6),
-                #([4, 20, 0], [20, 20, 0], false, 2.0)
-            )
-            #offset: #(
-                #([4, 20, 0], [20, 20, 0], false, 2.0),
-                #([12, 17, 0], [12, 9, 0], false, 1.6),
-                #([9, 12, 0], [12, 9, 0], false, 1.6),
-                #([15, 12, 0], [12, 9, 0], false, 1.6),
-                #([4, 5, 0], [20, 5, 0], true, 2.0)
-            )
-        )
-
-        -- Follow the current 3ds Max theme
-        local fg = (colorMan.getColor #text) * 255.0
-        local bg = (colorMan.getColor #background) * 255.0
-        bg = bg + (fg - bg) * 0.12
-        local accent = [255, 160, 0]
-
-        local pxScale = size / 24.0
-        local bm = bitmap (size * 2) size
-        for y = 0 to size - 1 do
-        (
-            local rowOn = #()
-            local rowOff = #()
-            for x = 0 to size - 1 do
-            (
-                local p = [(x + 0.5) / pxScale, (y + 0.5) / pxScale, 0]
-                local c = bg
-                for st in strokes do
-                (
-                    -- Soft edges, based on the distance to each line
-                    local ab = st[2] - st[1]
-                    local len2 = dot ab ab
-                    local t = if len2 > 0 then (amin (amax ((dot (p - st[1]) ab) / len2) 0.0) 1.0) else 0.0
-                    local dist = distance p (st[1] + ab * t)
-                    local cover = amin (amax ((st[4] * 0.5 - dist) * pxScale + 0.5) 0.0) 1.0
-                    if cover > 0 do c = c + ((if st[3] then accent else fg) - c) * cover
-                )
-                local dim = bg + (c - bg) * 0.35
-                append rowOn (color c.x c.y c.z)
-                append rowOff (color dim.x dim.y dim.z)
-            )
-            setPixels bm [0, y] (rowOn + rowOff)
-        )
-        bm
-    )
-
-    -- Icon strips, built before the rollout: a button only takes its images
-    -- when it is declared, the images property cannot be set afterwards
-    local iconSize = 36
-    try(iconSize = (36 * getUIScaleFactor() + 0.5) as integer)catch()
-    local iconJoin = makeToolIcon #join iconSize
-    local iconFlatten = makeToolIcon #flatten iconSize
-    local iconOffset = makeToolIcon #offset iconSize
+    local iconDir = (getDir #userIcons) + "\\MaxStack\\"
+    fn iconPath iconFile = iconDir + iconFile + ".svg"
+    fn iconOrNone iconFile = if doesFileExist (iconPath iconFile) then (iconPath iconFile) else ""
 
     -- 5. Interface and drawing logic
     rollout MaxStackDraw2D_Rollout "2D Drawing" width:220 height:512
@@ -1382,9 +1312,9 @@ macroScript MaxStack_2DDrawing
         button btn_finish "Finish" pos:[10, 332] width:200 height:28 tooltip:"Select the line and close this window"
 
         groupBox grp_tools "Curve tools" pos:[10, 366] width:200 height:138
-        button btn_join "" images:#(iconJoin, undefined, 2, 1, 1, 2, 2) pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves, or two segments selected on the same curve, to their Top view intersection"
-        button btn_flatten "" images:#(iconFlatten, undefined, 2, 1, 1, 2, 2) pos:[92, 386] width:36 height:36 tooltip:"Flatten: move all points to the Z height of the first point"
-        button btn_offset "" images:#(iconOffset, undefined, 2, 1, 1, 2, 2) pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected, or create a separate copy if Copy is checked"
+        button btn_join "" iconName:(iconOrNone "Draw2D_Join") iconSize:[28, 28] pos:[22, 386] width:36 height:36 tooltip:"Join: extend or trim two curves, or two segments selected on the same curve, to their Top view intersection"
+        button btn_flatten "" iconName:(iconOrNone "Draw2D_Flatten") iconSize:[28, 28] pos:[92, 386] width:36 height:36 tooltip:"Flatten: move all points to the Z height of the first point"
+        button btn_offset "" iconName:(iconOrNone "Draw2D_Offset") iconSize:[28, 28] pos:[162, 386] width:36 height:36 tooltip:"Offset Segment: move the selected segment parallel to itself and keep it connected, or create a separate copy if Copy is checked"
         label lbl_offset "Offset:" pos:[20, 432] width:50
         spinner spn_offset "" pos:[75, 430] width:125 type:#worldunits range:[-1000000, 1000000, 10] tooltip:"Use a negative value to offset to the other side"
         checkbox chk_copy "Copy (keep original)" pos:[20, 455] width:180 checked:false tooltip:"Keep the original line and create the offset segment as a separate object"
@@ -1831,6 +1761,10 @@ macroScript MaxStack_2DDrawing
             local arrows = #(chk_ul, chk_u, chk_ur, chk_l, chk_r, chk_dl, chk_d, chk_dr)
             local codes = #(8598, 8593, 8599, 8592, 8594, 8601, 8595, 8600)
             for i = 1 to arrows.count do arrows[i].text = bit.intAsChar codes[i]
+
+            -- Text labels when an icon file is missing
+            local iconButtons = #(#(btn_join, "Draw2D_Join", "Join"), #(btn_flatten, "Draw2D_Flatten", "Flat"), #(btn_offset, "Draw2D_Offset", "Offset"))
+            for b in iconButtons where not doesFileExist (iconPath b[2]) do b[1].caption = b[3]
 
             isWindowOpen = true
             registerRedrawViewsCallback MaxStackDraw2D_Redraw
