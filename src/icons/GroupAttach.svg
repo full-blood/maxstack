@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Group frame with its members, grey -->
+  <path d="M7 3 H3 V21 H7 M13 3 H17 V8 M13 21 H17 V16" stroke="#D9D9D9" stroke-width="1.5"/>
+  <rect x="6" y="6" width="4" height="4" stroke="#D9D9D9" stroke-width="1.5"/>
+  <!-- Object entering the group, accent -->
+  <rect x="17" y="10" width="4" height="4" fill="#FFA000" stroke="#FFA000" stroke-width="1.5"/>
+  <path d="M15 12 H8 M11 9 L8 12 L11 15" stroke="#FFA000" stroke-width="1.5"/>
+</svg>

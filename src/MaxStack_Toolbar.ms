@@ -29,6 +29,7 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
         #("MaxStack_OpenGroupSelectMembers", "OpenGroupSelectMembers", "Open group and select its members"),
         #("MaxStack_SelectUnselectGroup", "SelectUnselectGroup", "Open groups recursively and unselect group heads"),
         #("MaxStack_SelectWithoutLightsGroups", "SelectWithoutLightsGroups", "Select without Lights & Groups"),
+        #("MaxStack_GroupAttach", "GroupAttach", "Attach the selected objects to the selected group"),
         #("MaxStack_SplineFromModifier", "SplineFromModifier", "Select the reference spline set in Array, Path Deform or Sweep"),
         #("MaxStack_ChangeLayer", "ChangeLayer", "Move the selected objects to another layer"),
         #("MaxStack_GlassDisplayCase", "GlassDisplayCase", "Build a glass display case from the selected boxes"),

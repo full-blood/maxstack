@@ -129,4 +129,6 @@
     <DeleteItem Id="f825ec5a-bbe2-4d4d-8dc9-4667eac3c067"/>
     <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="4cebb5a2-4474-42c4-9efc-7b2e687146bd" ActionId="647394-MaxStack_GlassDisplayCase`MaxStack"/>
     <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="a82e6d67-103e-4855-b2f3-95357d46296a" ActionId="647394-MaxStack_GridTool`MaxStack" BeforeId="a1d16c9a-0efd-4876-8a8e-c3af835f845b"/>
+    <DeleteItem Id="226afda0-6b86-44c9-8be5-04daf126c0fb"/>
+    <CreateMenuAction MenuId="63f22d24-ff7a-4519-befc-c69eb3011582" Id="cbf03deb-9e27-4832-a52e-e6b9bef65a7d" ActionId="647394-MaxStack_GroupAttach`MaxStack"/>
 </MaxMenuTransformations>
