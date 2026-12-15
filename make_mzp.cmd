@@ -255,20 +255,57 @@ set /p dopublish="Publier sur GitHub et creer la release automatique ? (o/n) : "
 if /I not "%dopublish%"=="o" goto done
 
 pushd "%repodir%"
-:: 1. On pousse le code sur le repo
+set "pubfail="
+set "ghowner=full-blood"
+set "ghprev="
+
+:: 0. Publication uniquement depuis main (le loader lit version.txt sur main)
+for /f "tokens=*" %%b in ('git rev-parse --abbrev-ref HEAD') do set "curbranch=%%b"
+if /I not "!curbranch!"=="main" (
+    echo.
+    echo ERREUR : publication refusee, branche actuelle "!curbranch!".
+    echo Fusionner dans main, passer sur main, puis relancer.
+    popd
+    goto done
+)
+
+:: Le depot appartient au compte full-blood : on l'active le temps de publier
+for /f "tokens=*" %%u in ('gh api user --jq .login 2^>nul') do set "ghprev=%%u"
+if /I not "!ghprev!"=="%ghowner%" gh auth switch --user %ghowner%
+
+:: 1. On pousse le code sur main
 echo.
 echo Envoi du code sur GitHub...
 git add .
 git commit -m "release v%currentver%"
-git push
+git push origin main
+if errorlevel 1 (
+    echo ERREUR : git push a echoue, release non creee.
+    set "pubfail=1"
+    goto restoregh
+)
 
-:: 2. On cree la release et on attache le .mzp
+:: 2. On cree la release sur main et on attache le .mzp
 echo.
 echo Creation de la Release GitHub v%currentver%...
-gh release create "v%currentver%" "MaxStack.mzp" --title "Mise a jour %currentver%" --generate-notes
-pause
+gh release create "v%currentver%" "MaxStack.mzp" --target main --title "Mise a jour %currentver%" --generate-notes
+if errorlevel 1 (
+    echo ERREUR : la creation de la release a echoue.
+    set "pubfail=1"
+)
 
+:restoregh
+:: On remet le compte GitHub actif d'avant
+if defined ghprev if /I not "!ghprev!"=="%ghowner%" gh auth switch --user !ghprev!
 popd
+
+if defined pubfail (
+    echo.
+    echo ============================================
+    echo  ECHEC de la publication v%currentver% : voir les erreurs ci-dessus.
+    echo ============================================
+    goto done
+)
 
 echo.
 echo ============================================
