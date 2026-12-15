@@ -14,7 +14,7 @@ Description: Attaches the selected objects to the main group of the selection
 
 macroScript MaxStack_GroupAttach
     category:"MaxStack"
-    tooltip:"Attach the selected objects to the selected group"
+    tooltip:"Attach to Group : Attach the selected objects to the selected group"
     buttonText:"Attach to Group"
     iconName:"MaxStack/GroupAttach"
 (
