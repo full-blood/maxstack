@@ -1,27 +1,40 @@
+/*
+================================================================================
+Script Name: MaxStack_RenameMaterial
+Category: MaxStack
+Description: Renames the material of the first selected object through a rename
+             dialog.
+================================================================================
+*/
+
 macroScript MaxStack_RenameMaterial
-    category:"MaxStack" 
-    tooltip:"Rename selected object's material"
+    category:"MaxStack"
+    tooltip:"Rename material : Rename selected object's material"
     buttonText:"Rename material"
     iconName:"MaxStack/RenameMaterial"
 (
-sel = selection
-if sel != undefined then (
-s = sel[1]
-sMat = s.mat
-sMatname = s.mat.name as string
-	
-	-- instantiate the object
-	theObj = dotNetObject "MaxCustomControls.RenameInstanceDialog" sMatname
-	theobj.text ="rename material of selected object"
-	DialogResult = theObj.Showmodal()
+	-- 1. Guards: one object with a material
+	local obj = if selection.count > 0 then selection[1] else undefined
+	if obj == undefined then
+		messageBox "Please select an object." title:"MaxStack Error"
+	else if obj.material == undefined then
+		messageBox ("\"" + obj.name + "\" has no material.") title:"MaxStack Error"
+	else
+	(
+		local mat = obj.material
 
-	--test if the ok button was pressed
-	dotnet.compareenums TheObj.DialogResult ((dotnetclass "System.Windows.Forms.DialogResult").OK)
-	--get the new text string
-	NewStringEntered = theobj.InstanceName 
-	NewStringEntered = NewStringEntered as string
+		-- 2. Ask for the new name
+		local dlg = dotNetObject "MaxCustomControls.RenameInstanceDialog" mat.name
+		dlg.text = "Rename material of selected object"
+		dlg.ShowModal()
+		local okPressed = dotNet.compareEnums dlg.DialogResult ((dotNetClass "System.Windows.Forms.DialogResult").OK)
+		local newName = dlg.InstanceName as string
 
-sMat.name = NewStringEntered
-	
-)
+		-- 3. Rename only on OK, with a new non-empty name
+		if okPressed and newName != "" and newName != mat.name do
+		(
+			undo "Rename Material" on mat.name = newName
+			format "MaxStack_RenameMaterial: material renamed to \"%\"\n" newName
+		)
+	)
 )
