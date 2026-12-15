@@ -5,9 +5,10 @@ Category: MaxStack
 Description: Mirrors the selection around the center of a picked object. Pick
              the reference object: the standard Mirror dialog then opens with
              the center of that object's bounding box as transform center. The
-             mirror axes follow the active grid when one is active, otherwise
-             the world axes. The coordinate system and transform center are
-             restored afterwards.
+             mirror axes follow the view the object was picked in: the active
+             grid's axes in a grid view, the world axes in any other view (Top,
+             Front, Perspective...). The coordinate system and transform center
+             are restored afterwards.
 ================================================================================
 */
 
@@ -27,10 +28,11 @@ macroScript MaxStack_Mirror
 		(bb[1] + bb[2]) / 2
 	)
 
-	-- Mirror axes: the active grid's axes if a grid is active, else the world axes
+	-- Mirror axes follow the active view: the active grid's axes in a grid view,
+	-- the world axes in any other view (an active grid is ignored there)
 	fn getMirrorFrame center =
 	(
-		if isValidNode activeGrid then
+		if viewport.getType() == #view_grid and isValidNode activeGrid then
 		(
 			local tm = activeGrid.transform
 			matrix3 (normalize tm.row1) (normalize tm.row2) (normalize tm.row3) center

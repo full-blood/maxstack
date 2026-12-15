@@ -191,9 +191,10 @@ read it after `CreateDialog ... modal:true` returns, then set it back to `undefi
 - **New nodes go on the current layer.** Put every node the script creates
   (including tape/camera targets) on `LayerManager.current` explicitly:
   `for n in #(a, b) do LayerManager.current.addNode n`.
-- **Respect the active grid.** When a tool builds a temporary reference (point,
-  coordinate system), orient it on `activeGrid` when one is active, else on world.
-  Ortho views and grid views must give the same result.
+- **Follow the active view's space.** When a tool builds a temporary reference
+  (point, coordinate system), orient it on `activeGrid` only when the active
+  viewport is a grid view (`viewport.getType() == #view_grid`); in any other view
+  (Top, Front, Perspective...) use world axes, even if a grid is active.
 - **Restore the user's state exactly.** Save and restore what the tool changes:
   reference coordinate system (`getRefCoordSys` → `toolMode.coordsys`, `#hybrid`
   maps back to `#view`), transform center (`getCoordCenter`), active viewport
