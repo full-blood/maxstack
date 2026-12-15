@@ -128,4 +128,5 @@
     <CreateMenuAction MenuId="6e2b9bd7-172b-438f-83b2-0fd53a9ead41" Id="f825ec5a-bbe2-4d4d-8dc9-4667eac3c067" ActionId="647394-MaxStack_DrawLine2D`MaxStack"/>
     <DeleteItem Id="f825ec5a-bbe2-4d4d-8dc9-4667eac3c067"/>
     <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="4cebb5a2-4474-42c4-9efc-7b2e687146bd" ActionId="647394-MaxStack_GlassDisplayCase`MaxStack"/>
+    <CreateMenuAction MenuId="6d47d29a-f50e-409c-88bd-46c58bf8cb22" Id="a82e6d67-103e-4855-b2f3-95357d46296a" ActionId="647394-MaxStack_GridTool`MaxStack" BeforeId="a1d16c9a-0efd-4876-8a8e-c3af835f845b"/>
 </MaxMenuTransformations>
