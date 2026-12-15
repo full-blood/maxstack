@@ -2,6 +2,7 @@ macroScript MaxStack_RenameMaterial
     category:"MaxStack" 
     tooltip:"Rename selected object's material"
     buttonText:"Rename material"
+    iconName:"MaxStack/RenameMaterial"
 (
 sel = selection
 if sel != undefined then (

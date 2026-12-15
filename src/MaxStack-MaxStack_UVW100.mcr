@@ -14,7 +14,7 @@ macroScript MaxStack_UVW100
     category:"MaxStack"
     tooltip:"Apply UVW modifier with same UVW"
     buttonText:"UVW 100"
-    Icon:#("uvw100",1)
+    iconName:"MaxStack/UVW100"
 (
     -- 1. Create and show the .NET dialog box
     local theObj = dotNetObject "MaxCustomControls.RenameInstanceDialog" "100"

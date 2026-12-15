@@ -14,6 +14,7 @@ macroScript MaxStack_ConvertToCoronaBitmap
     category:"MaxStack"
     tooltip:"Convert selected Bitmap map(s) to CoronaBitmap"
     buttonText:"Bitmap to CoronaBitmap"
+    iconName:"MaxStack/ConvertToCoronaBitmap"
 (
     -- Set a property only if it exists on this object (property names vary between Corona versions)
     fn trySet obj prop val =

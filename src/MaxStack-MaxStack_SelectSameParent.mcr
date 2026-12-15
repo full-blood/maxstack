@@ -14,6 +14,7 @@ macroScript MaxStack_SelectSameParent
     category:"MaxStack"
     tooltip:"Select all objects in the same group or parent"
     buttonText:"Sel. same Group parent"
+    iconName:"MaxStack/SelectSameParent"
 (
     -- 1. Safely grab the first selected object
     -- (Avoids errors if the user selected multiple objects with '$')

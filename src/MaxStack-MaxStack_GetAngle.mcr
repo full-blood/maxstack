@@ -32,6 +32,7 @@ macroScript MaxStack_GetAngle
     category:"MaxStack"
     tooltip:"Get the angle defined by a 2-segment spline or a drawn line"
     buttonText:"Get Angle"
+    iconName:"MaxStack/GetAngle"
 (
     global GetAngle_Rollout
     global GetAngle_NewNodes

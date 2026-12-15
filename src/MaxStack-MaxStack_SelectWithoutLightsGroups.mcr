@@ -16,6 +16,7 @@ macroScript MaxStack_SelectWithoutLightsGroups
     category:"MaxStack"
     tooltip:"Select without Lights & Groups"
     buttonText:"Sel. without lights/groups"
+    iconName:"MaxStack/SelectWithoutLightsGroups"
 (
     -- 1. Store the initial selection in a fixed array
     local sel = selection as array

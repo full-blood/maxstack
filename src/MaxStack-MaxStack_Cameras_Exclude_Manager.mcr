@@ -10,6 +10,7 @@ macroScript MaxStack_Cameras_Exclude_Manager
     category:"MaxStack" 
     toolTip:"Cameras Exclude Manager"
     buttonText:"Cameras Exclude Manager"
+    iconName:"MaxStack/Cameras_Exclude_Manager"
 (
 
 -- for L in cameras where isProperty L #excludeListIncludeMod do (print L.excludeList)

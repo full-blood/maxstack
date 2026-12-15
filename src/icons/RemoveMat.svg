@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Material sphere, grey -->
+  <circle cx="11" cy="11" r="7" stroke="#D9D9D9" stroke-width="1.5"/>
+  <path d="M6 9 A5 5 0 0 1 10 5.5" stroke="#D9D9D9" stroke-width="1.5"/>
+  <!-- Remove cross, accent -->
+  <path d="M15 15 L21 21 M21 15 L15 21" stroke="#FFA000" stroke-width="1.8"/>
+</svg>

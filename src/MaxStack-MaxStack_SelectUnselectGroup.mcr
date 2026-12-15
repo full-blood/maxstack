@@ -14,6 +14,7 @@ macroScript MaxStack_SelectUnselectGroup
     category:"MaxStack"
     tooltip:"Open groups recursively and unselect group heads"
     buttonText:"Unsel. Group"
+    iconName:"MaxStack/SelectUnselectGroup"
 (
     -- 1. Store the initial selection in a fixed array
     local sel_all = selection as array

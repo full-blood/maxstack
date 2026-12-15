@@ -22,6 +22,7 @@ macroScript Pivot_SaveRecover
     category:"MaxStack"
     tooltip:"Save and recover pivot position, with group and offset support"
     buttonText:"Pivot Save/Recover"
+    iconName:"MaxStack/Pivot_SaveRecover"
 (
     function getGroupHead obj =
     (

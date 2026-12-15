@@ -2,6 +2,7 @@ macroScript MaxStack_SplineFromModifier
     category:"MaxStack"
     tooltip:"Select the reference spline set in Array, Path Deform or Sweep"
     buttonText:"Spline from modifier"
+    iconName:"MaxStack/SplineFromModifier"
 (
     if selection.count == 0 then (
         messageBox "No object selected."

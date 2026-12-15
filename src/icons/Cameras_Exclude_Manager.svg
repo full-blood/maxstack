@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Camera, grey -->
+  <path d="M3 8 H14 V17 H3 Z M14 11 L19 8 V17 L14 14" stroke="#D9D9D9" stroke-width="1.5"/>
+  <!-- Exclude sign, accent -->
+  <circle cx="18" cy="18" r="4" stroke="#FFA000" stroke-width="1.5"/>
+  <path d="M15.2 20.8 L20.8 15.2" stroke="#FFA000" stroke-width="1.5"/>
+</svg>

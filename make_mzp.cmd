@@ -170,13 +170,14 @@ for %%F in ("%srcdir%\*") do (
     if /I not "!ext!"==".bak" (
     if /I not "!ext!"==".tmp" (
     if /I not "!fname!"=="Thumbs.db" (
+    if /I not "!fname!"=="desktop.ini" (
         if !first!==1 (
             >>"%installfile%" echo     "!fname!"
             set first=0
         ) else (
             >>"%installfile%" echo     ,"!fname!"
         )
-    ))))))))
+    )))))))))
 )
 
 >>"%installfile%" echo )
@@ -230,7 +231,7 @@ if exist "%mzpfile%" (
 :: --- Build MZP ---
 :: Etape 1 : fichiers src
 pushd "%srcdir%"
-"%ProgramFiles%\7-Zip\7z.exe" a -tzip "%mzpfile%" *
+"%ProgramFiles%\7-Zip\7z.exe" a -tzip "%mzpfile%" * "-x^!desktop.ini"
 popd
 
 :: Etape 2 : mzp.run + install_scripts.ms + version.txt depuis outdir

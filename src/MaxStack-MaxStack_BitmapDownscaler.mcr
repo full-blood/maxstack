@@ -20,6 +20,7 @@ macroScript Bitmap_Downscaler
     category:"MaxStack"
     tooltip:"Check all bitmaps in the scene and resize with conditions"
     buttonText:"Bitmap Downscaler"
+    iconName:"MaxStack/BitmapDownscaler"
 (
 try(destroyDialog BitmapDownscaler) catch()
 try(destroyDialog BitmapRecoverer) catch()

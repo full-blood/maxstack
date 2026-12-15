@@ -14,6 +14,7 @@ macroScript MaxStack_OpenGroupSelectMembers
     category:"MaxStack"
     tooltip:"Open group and select its members"
     buttonText:"Open and Sel. items"
+    iconName:"MaxStack/OpenGroupSelectMembers"
 (
     -- 1. Store the current selection in a fixed array
     local sel = selection as array

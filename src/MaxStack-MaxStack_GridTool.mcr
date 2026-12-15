@@ -14,6 +14,7 @@ macroScript MaxStack_GridTool
     category:"MaxStack"
     tooltip:"Create, list and activate tape-aligned construction grids"
     buttonText:"Grid Tool"
+    iconName:"MaxStack/GridTool"
 (
 	global MaxStack_GridToolRollout
 

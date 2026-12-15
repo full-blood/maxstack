@@ -1,59 +1,65 @@
 macroScript MaxStack_Mirror
-    category:"MaxStack" 
+    category:"MaxStack"
     tooltip:"Mirror Tool"
     buttonText:"Mirror"
     iconName:"MaxStack/Mirror"
 (
-	
-saveCoordCenter = getCoordCenter()
-saveCoordRef = getRefCoordSys()
-fn getBoundingBoxCenter obj =
-(
-    bb = nodeLocalBoundingBox obj
-)
+	local saveCoordCenter = getCoordCenter()
+	local saveCoordRef = getRefCoordSys()
 
--- Save current selection
-originalSelection = selection as array
+	-- Center of the object's bounding box, in world space
+	fn getBoundingBoxCenter obj =
+	(
+		local bb = nodeLocalBoundingBox obj
+		(bb[1] + bb[2]) / 2
+	)
 
--- Pick an object
-pickedObj = pickObject prompt:"Pick reference object (mirror center)"
+	-- Mirror axes: the active grid's axes if a grid is active, else the world axes
+	fn getMirrorFrame center =
+	(
+		if isValidNode activeGrid then
+		(
+			local tm = activeGrid.transform
+			matrix3 (normalize tm.row1) (normalize tm.row2) (normalize tm.row3) center
+		)
+		else transMatrix center
+	)
 
-if isValidNode pickedObj then
-(
-    -- Restore previous selection
-    select originalSelection
+	-- Save current selection
+	local originalSelection = selection as array
 
-    -- Get center of picked object
-	centerPoint = getBoundingBoxCenter pickedObj
-	centerX = (centerPoint[1].x+((centerPoint[2].x - centerPoint[1].x)/2))
-	centerY = (centerPoint[1].y+((centerPoint[2].y - centerPoint[1].y)/2))
-	centerZ = (centerPoint[1].z+((centerPoint[2].z - centerPoint[1].z)/2))
-	centerPoint = [centerX,centerY,centerZ]
+	-- Pick an object
+	local pickedObj = pickObject prompt:"Pick reference object (mirror center)"
 
-	pickedObj_center = Point pos:[centerX,centerY,centerZ]
-	pickedObj_center.name = "mirror_pt_to_delete"
-		
-    toolMode.transformCenter() 
-	if isValidNode pickedObj_center do toolMode.coordsys pickedObj_center
+	if isValidNode pickedObj then
+	(
+		-- Restore previous selection
+		select originalSelection
 
-    max mirror
-	
-	
-)
-else
-(
-    print "No valid object was picked."
-)
+		-- 1. Temporary point at the picked object's center, aligned with the grid
+		local centerPt = Point name:(uniqueName "mirror_pt_to_delete")
+		centerPt.transform = getMirrorFrame (getBoundingBoxCenter pickedObj)
 
-if saveCoordCenter == #selection do (
-	toolMode.selectionCenter() 
-)
-if saveCoordCenter == #local do (
-	toolMode.pivotCenter()
-)
-if saveCoordRef == #hybrid then (toolMode.coordsys #view)
-else if saveCoordRef == #local then (toolMode.coordsys #local)
-else (toolMode.coordsys #view)
+		-- 2. Mirror around that point
+		toolMode.transformCenter()
+		toolMode.coordsys centerPt
+		max mirror
 
-try(delete $'mirror_pt_to_delete')catch("no point found")
+		-- 3. Remove the temporary point
+		if isValidNode centerPt do delete centerPt
+	)
+	else
+	(
+		print "No valid object was picked."
+	)
+
+	-- Restore the transform center and reference coordinate system
+	case saveCoordCenter of
+	(
+		#selection: toolMode.selectionCenter()
+		#local: toolMode.pivotCenter()
+		#system: toolMode.transformCenter()
+	)
+	if saveCoordRef == #hybrid then toolMode.coordsys #view
+	else try (toolMode.coordsys saveCoordRef) catch (toolMode.coordsys #view)
 )

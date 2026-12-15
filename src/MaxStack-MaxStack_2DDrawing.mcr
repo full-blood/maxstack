@@ -26,6 +26,7 @@ macroScript MaxStack_2DDrawing
     category:"MaxStack"
     tooltip:"Draw 2D lines, join curves, flatten curves and offset segments"
     buttonText:"2D Drawing"
+    iconName:"MaxStack/2DDrawing"
 (
     global MaxStackDraw2D_Rollout
     global MaxStackDraw2D_Tool

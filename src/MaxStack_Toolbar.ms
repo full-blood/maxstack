@@ -14,9 +14,31 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
 (
     -- 1. Tools shown in the toolbar: macroScript name, icon name, tooltip
     local toolbarName = "MaxStack Tools"
+    --    Grouped by theme: drawing and measure, transform, selection,
+    --    modeling, materials and render
     local tools = #(
+        #("MaxStack_2DDrawing", "2DDrawing", "Draw 2D lines, join curves, flatten curves and offset segments"),
+        #("MaxStack_GetAngle", "GetAngle", "Get the angle defined by a 2-segment spline or a drawn line"),
+        #("MaxStack_TapeTool", "TapeTool", "Advanced Tape Tool for measurement"),
+        #("MaxStack_GridTool", "GridTool", "Create, list and activate tape-aligned construction grids"),
+        #("MaxStack_Aligner", "Aligner", "Aligner"),
+        #("MaxStack_Mirror", "Mirror", "Mirror Tool"),
+        #("MaxStack_MoveHalf", "MoveHalf", "Move Half"),
+        #("Pivot_SaveRecover", "Pivot_SaveRecover", "Save and recover pivot position, with group and offset support"),
+        #("MaxStack_SelectSameParent", "SelectSameParent", "Select all objects in the same group or parent"),
+        #("MaxStack_OpenGroupSelectMembers", "OpenGroupSelectMembers", "Open group and select its members"),
+        #("MaxStack_SelectUnselectGroup", "SelectUnselectGroup", "Open groups recursively and unselect group heads"),
+        #("MaxStack_SelectWithoutLightsGroups", "SelectWithoutLightsGroups", "Select without Lights & Groups"),
+        #("MaxStack_SplineFromModifier", "SplineFromModifier", "Select the reference spline set in Array, Path Deform or Sweep"),
+        #("MaxStack_ChangeLayer", "ChangeLayer", "Move the selected objects to another layer"),
         #("MaxStack_GlassDisplayCase", "GlassDisplayCase", "Build a glass display case from the selected boxes"),
-        #("MaxStack_Mirror", "Mirror", "Mirror Tool")
+        #("MaxStack_UVW100", "UVW100", "Apply UVW modifier with same UVW"),
+        #("MaxStack_RemoveMat", "RemoveMat", "Remove material of all selection"),
+        #("MaxStack_RenameMaterial", "RenameMaterial", "Rename selected object's material"),
+        #("MaxStack_PasteClipboardImg", "PasteClipboardImg", "Paste Clipboard Image as Texture"),
+        #("MaxStack_ConvertToCoronaBitmap", "ConvertToCoronaBitmap", "Convert selected Bitmap map(s) to CoronaBitmap"),
+        #("Bitmap_Downscaler", "BitmapDownscaler", "Check all bitmaps in the scene and resize with conditions"),
+        #("MaxStack_Cameras_Exclude_Manager", "Cameras_Exclude_Manager", "Cameras Exclude Manager")
     )
 
     -- Escape text for an XML attribute

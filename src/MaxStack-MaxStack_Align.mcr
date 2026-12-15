@@ -14,6 +14,7 @@ macroScript MaxStack_Aligner
 toolTip:"Aligner"
 category:"MaxStack"
 buttonText:"Aligner"
+iconName:"MaxStack/Aligner"
 (
 -- check if tapeAlignArray[1] is undefined
 

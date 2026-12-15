@@ -2,6 +2,7 @@ macroScript MaxStack_TapeTool
     category:"MaxStack"
     tooltip:"Advanced Tape Tool for measurement"
     buttonText:"Tape Tool"
+    iconName:"MaxStack/TapeTool"
 (
 	global TapeOption_Rollout
 

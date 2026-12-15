@@ -7,6 +7,7 @@ macroScript MaxStack_PasteClipboardImg
     category:"MaxStack" 
     tooltip:"Paste Clipboard Image as Texture"
     buttonText:"Paste Clipboard Img"
+    iconName:"MaxStack/PasteClipboardImg"
 (
     try(DestroyDialog pastClipboardImg)catch()
 

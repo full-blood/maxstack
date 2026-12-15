@@ -2,6 +2,7 @@ macroScript MaxStack_MoveHalf
     category:"MaxStack" 
     tooltip:"Move Half"
     buttonText:"Move Half"
+    iconName:"MaxStack/MoveHalf"
 (
 global position1 = (if selection.count > 0 then (position1 = selection[1].position))
 global position2 = undefined

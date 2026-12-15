@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Rotated grid, grey -->
+  <g transform="rotate(-30 12 12)">
+    <path d="M5 5 H19 V19 H5 Z M5 9.7 H19 M5 14.3 H19 M9.7 5 V19 M14.3 5 V19" stroke="#D9D9D9" stroke-width="1.2"/>
+  </g>
+  <!-- Tape along the grid's X axis, accent -->
+  <g transform="rotate(-30 12 12)">
+    <path d="M3 19 H21" stroke="#FFA000" stroke-width="1.8"/>
+    <circle cx="3" cy="19" r="1.8" fill="#FFA000"/>
+  </g>
+</svg>
