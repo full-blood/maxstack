@@ -15,7 +15,7 @@ Description: Builds a glass display case from one or more selected boxes.
 
 macroScript MaxStack_GlassDisplayCase
     category:"MaxStack"
-    tooltip:"Build a glass display case from the selected boxes"
+    tooltip:"Glass display case : Build a glass display case from the selected boxes"
     buttonText:"Glass display case"
     iconName:"MaxStack/GlassDisplayCase"
 (

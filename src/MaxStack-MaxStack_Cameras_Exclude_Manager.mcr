@@ -8,7 +8,7 @@ Description: Exclusion/inclusion manager for all cameras in the scene.
 
 macroScript MaxStack_Cameras_Exclude_Manager
     category:"MaxStack" 
-    toolTip:"Cameras Exclude Manager"
+    toolTip:"Cameras Exclude Manager : Include or exclude objects for every camera in the scene"
     buttonText:"Cameras Exclude Manager"
     iconName:"MaxStack/Cameras_Exclude_Manager"
 (

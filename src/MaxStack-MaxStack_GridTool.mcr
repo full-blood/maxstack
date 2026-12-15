@@ -12,7 +12,7 @@ Description: Creates construction grids aligned on a two-point tape (the tape
 
 macroScript MaxStack_GridTool
     category:"MaxStack"
-    tooltip:"Create, list and activate tape-aligned construction grids"
+    tooltip:"Grid Tool : Create, list and activate tape-aligned construction grids"
     buttonText:"Grid Tool"
     iconName:"MaxStack/GridTool"
 (

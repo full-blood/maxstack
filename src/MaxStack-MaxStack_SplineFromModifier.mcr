@@ -1,6 +1,16 @@
+/*
+================================================================================
+Script Name: MaxStack_SplineFromModifier
+Category: MaxStack
+Description: Selects the reference spline used by a modifier of the selected
+             object: Array (spline mode), Path Deform or Sweep (custom shape).
+             The spline is unhidden if needed.
+================================================================================
+*/
+
 macroScript MaxStack_SplineFromModifier
     category:"MaxStack"
-    tooltip:"Select the reference spline set in Array, Path Deform or Sweep"
+    tooltip:"Spline from modifier : Select the reference spline set in Array, Path Deform or Sweep"
     buttonText:"Spline from modifier"
     iconName:"MaxStack/SplineFromModifier"
 (

@@ -12,7 +12,7 @@ Description: Applies a UVW Map modifier (Box type) to the selected object.
 
 macroScript MaxStack_UVW100
     category:"MaxStack"
-    tooltip:"Apply UVW modifier with same UVW"
+    tooltip:"UVW 100 : Apply UVW modifier with same UVW"
     buttonText:"UVW 100"
     iconName:"MaxStack/UVW100"
 (

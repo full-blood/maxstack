@@ -9,7 +9,7 @@ Description: Shows the layer of the selected objects and moves them to another
 
 macroScript MaxStack_ChangeLayer
     category:"MaxStack"
-    tooltip:"Move the selected objects to another layer"
+    tooltip:"Change Layer : Move the selected objects to another layer"
     buttonText:"Change Layer"
     iconName:"MaxStack/ChangeLayer"
 (

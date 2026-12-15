@@ -20,7 +20,7 @@ Description: Saves and restores the pivot position of scene objects, with
 */
 macroScript Pivot_SaveRecover
     category:"MaxStack"
-    tooltip:"Save and recover pivot position, with group and offset support"
+    tooltip:"Pivot Save/Recover : Save and recover pivot position, with group and offset support"
     buttonText:"Pivot Save/Recover"
     iconName:"MaxStack/Pivot_SaveRecover"
 (

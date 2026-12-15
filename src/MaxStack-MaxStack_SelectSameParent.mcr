@@ -12,7 +12,7 @@ Description: Selects all objects belonging to the same parent (or group) as
 
 macroScript MaxStack_SelectSameParent
     category:"MaxStack"
-    tooltip:"Select all objects in the same group or parent"
+    tooltip:"Sel. same Group parent : Select all objects in the same group or parent"
     buttonText:"Sel. same Group parent"
     iconName:"MaxStack/SelectSameParent"
 (

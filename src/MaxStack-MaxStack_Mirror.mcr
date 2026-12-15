@@ -1,6 +1,19 @@
+/*
+================================================================================
+Script Name: MaxStack_Mirror
+Category: MaxStack
+Description: Mirrors the selection around the center of a picked object. Pick
+             the reference object: the standard Mirror dialog then opens with
+             the center of that object's bounding box as transform center. The
+             mirror axes follow the active grid when one is active, otherwise
+             the world axes. The coordinate system and transform center are
+             restored afterwards.
+================================================================================
+*/
+
 macroScript MaxStack_Mirror
     category:"MaxStack"
-    tooltip:"Mirror Tool"
+    tooltip:"Mirror : Mirror the selection around the center of a picked object"
     buttonText:"Mirror"
     iconName:"MaxStack/Mirror"
 (

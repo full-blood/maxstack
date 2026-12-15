@@ -11,7 +11,7 @@ Description: Creates a temporary Tape from the current selection, parents the
 */
 
 macroScript MaxStack_Aligner
-toolTip:"Aligner"
+toolTip:"Aligner : Align the selected objects on a temporary tape, on X, Y or Z"
 category:"MaxStack"
 buttonText:"Aligner"
 iconName:"MaxStack/Aligner"

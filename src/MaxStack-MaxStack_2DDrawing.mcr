@@ -24,7 +24,7 @@ Description: Draws and edits precise 2D lines from one window. To draw, click
 
 macroScript MaxStack_2DDrawing
     category:"MaxStack"
-    tooltip:"Draw 2D lines, join curves, flatten curves and offset segments"
+    tooltip:"2D Drawing : Draw 2D lines, join curves, flatten curves and offset segments"
     buttonText:"2D Drawing"
     iconName:"MaxStack/2DDrawing"
 (

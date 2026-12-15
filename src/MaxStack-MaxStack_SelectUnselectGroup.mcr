@@ -12,7 +12,7 @@ Description: Recursively opens every group in the current selection, then
 
 macroScript MaxStack_SelectUnselectGroup
     category:"MaxStack"
-    tooltip:"Open groups recursively and unselect group heads"
+    tooltip:"Unsel. Group : Open groups recursively and unselect group heads"
     buttonText:"Unsel. Group"
     iconName:"MaxStack/SelectUnselectGroup"
 (

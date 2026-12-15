@@ -18,7 +18,7 @@ Description: Scans and lists all textures (bitmaps) in the scene so they can
 */
 macroScript Bitmap_Downscaler
     category:"MaxStack"
-    tooltip:"Check all bitmaps in the scene and resize with conditions"
+    tooltip:"Bitmap Downscaler : Check all bitmaps in the scene and resize with conditions"
     buttonText:"Bitmap Downscaler"
     iconName:"MaxStack/BitmapDownscaler"
 (

@@ -14,7 +14,7 @@ Description: Filters the current selection to exclude lights, proxies
 
 macroScript MaxStack_SelectWithoutLightsGroups
     category:"MaxStack"
-    tooltip:"Select without Lights & Groups"
+    tooltip:"Sel. without lights/groups : Filter the selection: drop lights, proxies, targets and group heads"
     buttonText:"Sel. without lights/groups"
     iconName:"MaxStack/SelectWithoutLightsGroups"
 (

@@ -9,7 +9,7 @@ Shows a description for each script, when available.
 
 macroScript MaxStack_ScriptManager
     category:"MaxStack"
-    tooltip:"MaxStack Scripts description"
+    tooltip:"MaxStack Help : Show the description of every MaxStack script"
     buttonText:"MaxStack Help"
 (
     rollout MaxStack_Manager_UI "MaxStack Script Manager" width:450 height:320

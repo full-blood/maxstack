@@ -1,6 +1,18 @@
+/*
+================================================================================
+Script Name: MaxStack_TapeTool
+Category: MaxStack
+Description: Measures with a Tape. With no tape selected, draws a new tape
+             (snaps on; 2D mode keeps the target at the same Z). With a tape or
+             its target selected, opens a panel showing the live length, with
+             buttons to select the tape or its target, align the target on X, Y
+             or Z, and delete the tape.
+================================================================================
+*/
+
 macroScript MaxStack_TapeTool
     category:"MaxStack"
-    tooltip:"Advanced Tape Tool for measurement"
+    tooltip:"Tape Tool : Advanced Tape Tool for measurement"
     buttonText:"Tape Tool"
     iconName:"MaxStack/TapeTool"
 (

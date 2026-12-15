@@ -12,7 +12,7 @@ Description: Opens the selected group(s) and selects only their contents,
 
 macroScript MaxStack_OpenGroupSelectMembers
     category:"MaxStack"
-    tooltip:"Open group and select its members"
+    tooltip:"Open and Sel. items : Open group and select its members"
     buttonText:"Open and Sel. items"
     iconName:"MaxStack/OpenGroupSelectMembers"
 (

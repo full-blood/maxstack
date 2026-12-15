@@ -30,7 +30,7 @@ Description: Measures the angle defined by a 2-segment spline (3 points).
 
 macroScript MaxStack_GetAngle
     category:"MaxStack"
-    tooltip:"Get the angle defined by a 2-segment spline or a drawn line"
+    tooltip:"Get Angle : Get the angle defined by a 2-segment spline or a drawn line"
     buttonText:"Get Angle"
     iconName:"MaxStack/GetAngle"
 (

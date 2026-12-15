@@ -12,7 +12,7 @@ Description: Converts the Bitmap map(s) selected in the Slate Material Editor
 
 macroScript MaxStack_ConvertToCoronaBitmap
     category:"MaxStack"
-    tooltip:"Convert selected Bitmap map(s) to CoronaBitmap"
+    tooltip:"Bitmap to CoronaBitmap : Convert selected Bitmap map(s) to CoronaBitmap"
     buttonText:"Bitmap to CoronaBitmap"
     iconName:"MaxStack/ConvertToCoronaBitmap"
 (
