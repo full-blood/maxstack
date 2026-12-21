@@ -5,9 +5,11 @@ Category: MaxStack
 Description: Copies a set of objects onto several targets as instances, keeping
              their position relative to a reference. Store the objects to
              copy, then the reference object they are placed around, then the
-             new targets. For each target, the objects are instanced and moved
-             by the offset between the reference and that target (position
-             only, rotation and scale are not changed). Instances keep the
+             new targets. For each target, the objects are instanced and
+             placed so that they sit around the target exactly as they sit
+             around the reference: position and rotation follow the pivots
+             of the reference and the target (scale is ignored). With
+             world-aligned pivots this is a plain move. Instances keep the
              layers and the group hierarchy of their source objects.
 ================================================================================
 */
@@ -55,6 +57,14 @@ macroScript MaxStack_ReplaceWithRef
 		)
 
 		fn validNodes nodes = for n in nodes where isValidNode n collect n
+
+		-- Pivot transform without scale: rotation and position only
+		fn pivotMatrix n =
+		(
+			local m = n.transform.rotation as matrix3
+			m.row4 = n.transform.pos
+			m
+		)
 
 		-- --- STORE ---
 		on btn_obj pressed do
@@ -118,9 +128,10 @@ macroScript MaxStack_ReplaceWithRef
 						-- 4. Same layers as the source objects
 						for i = 1 to newNodes.count do srcNodes[i].layer.addNode newNodes[i]
 
-						-- 5. Move the top-level instances by the reference-to-target offset
-						local offset = t.position - refNode.position
-						for n in topNodes newNodes do n.position += offset
+						-- 5. Place the top-level instances relative to the target as the
+						--    originals are relative to the reference (children follow)
+						local delta = (inverse (pivotMatrix refNode)) * (pivotMatrix t)
+						for n in topNodes newNodes do n.transform = n.transform * delta
 
 						join allNew newNodes
 					)
