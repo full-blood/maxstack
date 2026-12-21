@@ -19,6 +19,7 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
     local tools = #(
         #("MaxStack_2DDrawing", "2DDrawing", "2D Drawing : Draw 2D lines, join curves, flatten curves and offset segments"),
         #("MaxStack_GetAngle", "GetAngle", "Get Angle : Get the angle defined by a 2-segment spline or a drawn line"),
+        #("MaxStack_AngleSnapToggle", "AngleSnapToggle", "Angle Snap 90/5 : Toggle the angle snap increment between 90 and 5 degrees"),
         #("MaxStack_TapeTool", "TapeTool", "Tape Tool : Advanced Tape Tool for measurement"),
         #("MaxStack_GridTool", "GridTool", "Grid Tool : Create, list and activate tape-aligned construction grids"),
         #("MaxStack_Aligner", "Aligner", "Aligner : Align the selected objects on a temporary tape, on X, Y or Z"),

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Base ray and 90 degree ray, grey -->
+  <path d="M4 20 H21" stroke="#D9D9D9" stroke-width="1.5"/>
+  <path d="M4 20 V3" stroke="#D9D9D9" stroke-width="1.5"/>
+  <!-- Angle arc, accent -->
+  <path d="M15 20 A11 11 0 0 0 4 9" stroke="#FFA000" stroke-width="1.5"/>
+  <!-- Snap ticks along the arc, accent -->
+  <path d="M13.4 16.6 L15.3 15.9 M11.7 13.6 L13.2 12.3 M7.4 10.6 L8.1 8.7" stroke="#FFA000" stroke-width="1.2"/>
+  <!-- Snapped ray, accent -->
+  <path d="M4 20 L12.6 7.7" stroke="#FFA000" stroke-width="1.5"/>
+</svg>
