@@ -26,6 +26,7 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
         #("MaxStack_Mirror", "Mirror", "Mirror : Mirror the selection around the center of a picked object"),
         #("MaxStack_MoveHalf", "MoveHalf", "Move Half : Move the selection back by half the distance between two saved positions"),
         #("Pivot_SaveRecover", "Pivot_SaveRecover", "Pivot Save/Recover : Save and recover pivot position, with group and offset support"),
+        #("MaxStack_ReplaceWithRef", "ReplaceWithRef", "Replace with ref. : Instance objects onto targets, keeping their offset from a reference"),
         #("MaxStack_SelectSameParent", "SelectSameParent", "Sel. same Group parent : Select all objects in the same group or parent"),
         #("MaxStack_OpenGroupSelectMembers", "OpenGroupSelectMembers", "Open and Sel. items : Open group and select its members"),
         #("MaxStack_SelectUnselectGroup", "SelectUnselectGroup", "Unsel. Group : Open groups recursively and unselect group heads"),

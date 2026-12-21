@@ -29,6 +29,7 @@
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="4fdf49d1-dc7c-434e-b0f0-a7a822f9ec64" ActionId="647394-MaxStack_MoveHalf`MaxStack"/>
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="041cd7fc-3983-4e04-8a31-09b023a4616a" ActionId="647394-MaxStack_Aligner`MaxStack"/>
     <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="9825abbb-3c6f-4c10-a2e5-7b8b667ae390" ActionId="647394-Pivot_SaveRecover`MaxStack"/>
+    <CreateMenuAction MenuId="5504ae84-d669-4e1f-8553-31b0f91710b8" Id="58c55b04-535d-40c2-83fa-ed6a94e67033" ActionId="647394-MaxStack_ReplaceWithRef`MaxStack"/>
     <CreateMenu ParentId="25b0a868-5954-4e8c-9697-2c84a412440f" MenuId="b34487de-0ef7-4ac6-935f-8650f93f88bf" Title="Render"/>
     <CreateMenuAction MenuId="b34487de-0ef7-4ac6-935f-8650f93f88bf" Id="0f3dec40-e3e6-4ddd-b521-329c434f2f8d" ActionId="647394-MaxStack_Cameras_Exclude_Manager`MaxStack"/>
     <CreateMenuSeparator MenuId="25b0a868-5954-4e8c-9697-2c84a412440f" Id="88d92a74-166b-4775-a581-5aea8ce30c5c"/>
