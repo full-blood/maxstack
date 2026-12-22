@@ -22,7 +22,7 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
         #("MaxStack_AngleSnapToggle", "AngleSnapToggle", "Angle Snap 90/5 : Toggle the angle snap increment between 90 and 5 degrees"),
         #("MaxStack_TapeTool", "TapeTool", "Tape Tool : Advanced Tape Tool for measurement"),
         #("MaxStack_GridTool", "GridTool", "Grid Tool : Create, list and activate tape-aligned construction grids"),
-        #("MaxStack_Aligner", "Aligner", "Aligner : Align the selected objects on a temporary tape, on X, Y or Z"),
+        #("MaxStack_Aligner", "Aligner", "Aligner : Align the selection on a temporary tape (X, Y, Z) or by 3 points"),
         #("MaxStack_Mirror", "Mirror", "Mirror : Mirror the selection around the center of a picked object"),
         #("MaxStack_MoveHalf", "MoveHalf", "Move Half : Move the selection back by half the distance between two saved positions"),
         #("Pivot_SaveRecover", "Pivot_SaveRecover", "Pivot Save/Recover : Save and recover pivot position, with group and offset support"),
