@@ -33,6 +33,7 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
         #("MaxStack_SelectWithoutLightsGroups", "SelectWithoutLightsGroups", "Sel. without lights/groups : Filter the selection: drop lights, proxies, targets and group heads"),
         #("MaxStack_GroupAttach", "GroupAttach", "Attach to Group : Attach the selected objects to the selected group"),
         #("MaxStack_SplineFromModifier", "SplineFromModifier", "Spline from modifier : Select the reference spline set in Array, Path Deform or Sweep"),
+        #("MaxStack_ObjectList", "ObjectList", "Object List : List the selected objects by layer, then select them or move them to another layer"),
         #("MaxStack_ChangeLayer", "ChangeLayer", "Change Layer : Move the selected objects to another layer"),
         #("MaxStack_GlassDisplayCase", "GlassDisplayCase", "Glass display case : Build a glass display case from the selected boxes"),
         #("MaxStack_UVW100", "UVW100", "UVW 100 : Apply UVW modifier with same UVW"),
