@@ -40,6 +40,7 @@ Description: Creates or refreshes the "MaxStack Tools" toolbar: one icon
         #("MaxStack_RemoveMat", "RemoveMat", "Remove materials : Remove material of all selection"),
         #("MaxStack_RenameMaterial", "RenameMaterial", "Rename material : Rename selected object's material"),
         #("MaxStack_PasteClipboardImg", "PasteClipboardImg", "Paste Clipboard Img : Paste Clipboard Image as Texture"),
+        #("MaxStack_FitPlaneToBitmap", "FitPlaneToBitmap", "Fit Plane to Bitmap : Give the selected planes the proportions of their material's bitmap"),
         #("MaxStack_ConvertToCoronaBitmap", "ConvertToCoronaBitmap", "Bitmap to CoronaBitmap : Convert selected Bitmap map(s) to CoronaBitmap"),
         #("Bitmap_Downscaler", "BitmapDownscaler", "Bitmap Downscaler : Check all bitmaps in the scene and resize with conditions"),
         #("MaxStack_Cameras_Exclude_Manager", "Cameras_Exclude_Manager", "Cameras Exclude Manager : Include or exclude objects for every camera in the scene")

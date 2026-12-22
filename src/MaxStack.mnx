@@ -16,6 +16,7 @@
     <CreateMenuAction MenuId="63f22d24-ff7a-4519-befc-c69eb3011582" Id="cbf03deb-9e27-4832-a52e-e6b9bef65a7d" ActionId="647394-MaxStack_GroupAttach`MaxStack"/>
     <CreateMenu ParentId="25b0a868-5954-4e8c-9697-2c84a412440f" MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Title="Material"/>
     <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="be7ac391-c285-4e07-900f-edb418c0a2f7" ActionId="647394-MaxStack_PasteClipboardImg`MaxStack"/>
+    <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="59a213e5-fce0-4521-aee6-27d75d16b75d" ActionId="647394-MaxStack_FitPlaneToBitmap`MaxStack"/>
     <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="706f305b-7676-4697-972f-1914e9127307" ActionId="647394-MaxStack_RemoveMat`MaxStack"/>
     <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="3ab55ee8-7367-4de8-bee4-244b53f29048" ActionId="647394-MaxStack_RenameMaterial`MaxStack"/>
     <CreateMenuAction MenuId="f53e1be4-098c-4299-8f75-cdf3380fa4c7" Id="ad748b7e-8d08-4ba5-9018-e464ff1e52fd" ActionId="647394-MaxStack_UVW100`MaxStack"/>
